@@ -293,7 +293,7 @@ const CASES = [
     img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
     text: ['for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief and supervised the shoot.', 'after the launch i wrote the report.'],
     stats: ['300K+ players in the city quest'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
-  { f: 'rebrand', b: 't-bank', i: 'special projects for the day tinkoff became t-bank', r: 'june 2024',
+  { f: 'rebrand', b: 't-bank', i: 'special projects for the day tinkoff became t-bank', r: '45M+ clients',
     img: 'img2/case_tbank.webp', title: 'tinkoff becomes t-bank',
     text: 'as a creative copywriter at t-bank i came up with ideas and wrote copy for the special projects around the rebrand, when tinkoff became t-bank.',
     stats: [], link: 'https://www.tbank.ru/finance/blog/goes-tbank/', linkText: 'read about the rebrand' },
@@ -431,6 +431,7 @@ const CLIPS = [
 $('#clips').innerHTML = CLIPS.map(c => `
   <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
     <img src="img2/${c.img}.webp" width="960" height="540" alt="" loading="lazy">
+    ${c.big ? '<span class="clip-stamp" aria-hidden="true">featured in <b>Forbes</b></span>' : ''}
     <span class="clip-src">${esc(c.s)}</span>
     <span class="clip-h">${esc(c.h)}</span>
   </a>`).join('');

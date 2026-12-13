@@ -15,7 +15,7 @@ window.SKILLS = {
         result: '300K+ players in the city quest', link: 'https://pushkin.tbank.ru' },
       { name: 'tinkoff becomes t-bank', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/case_tbank.webp',
         did: 'came up with ideas and wrote copy for the special projects around the rebrand, when tinkoff got its new name',
-        result: 'the bank’s new name, june 2024', link: 'https://www.tbank.ru/finance/blog/goes-tbank/' },
+        result: 'a new name for 45M+ clients', link: 'https://www.tbank.ru/finance/blog/goes-tbank/' },
       { name: 'i don’t believe it', org: 'lyosha koresh, youtube', role: 'creative', img: 'img2/yt_ddCRVk3Pg_s.webp',
         did: 'came up with the creative ideas for the episode and wrote several versions of every challenge, so the host could pick',
         result: '2.8M views', link: 'https://www.youtube.com/watch?v=ddCRVk3Pg_s' }
