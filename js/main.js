@@ -281,7 +281,7 @@ hoverHand($('[data-yt]'), $('.cc-yt'), () => $$('.card', $('#yt-row')), el => $(
 /* ---------- creative cases ---------- */
 const CASES = [
   { f: 'city activation', b: 'citydrive', i: 'mini-carsharing for children’s day: kids rode toy electric cars for free in vorontsovsky park', r: '39.6K views',
-    img: 'img2/case_minisharing.webp', title: 'citydrive: mini-carsharing',
+    img: 'img2/case_minisharing.webp?v=25', title: 'citydrive: mini-carsharing',
     text: 'for children’s day citydrive opened a mini-carsharing in vorontsovsky park. on may 31 kids aged 1 to 6 rode toy electric cars for free: a parent only had to show their citydrive account to the promoter.',
     stats: ['39.6K views on citydrive’s telegram post'], link: 'https://t.me/citydriveru/1370', linkText: 'open the post' },
   { f: 'online video ad', b: 't-bank', i: 'what kind of shopper are you? an online video ad where the viewer picks what the hero buys', r: '12.1M views',
@@ -289,7 +289,7 @@ const CASES = [
     text: 'an online video ad for t-bank where the viewer picks what the hero buys. i came up with the idea, wrote the script and the characters and the production brief, then supervised the shoot and analysed the results.',
     stats: ['12.1M views'], link: 'https://vk.com/video-20225241_456248506', linkText: 'watch the video' },
   { f: 'special project', b: 't-bank', i: 'pushkin 225: merch, card designs and a city quest for the poet’s birthday', r: '300K+ players',
-    img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
+    img: 'img2/yt_5cT6B9nGjTA.webp?v=25', title: 't-bank: pushkin 225',
     text: ['for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief and supervised the shoot.', 'after the launch i wrote the report.'],
     stats: ['300K+ players in the city quest'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
   { f: 'rebrand', b: 't-bank', i: 'special projects for the day tinkoff became t-bank', r: '45M+ clients',
@@ -381,7 +381,7 @@ const DECK = [
     part: 'built the concept, made the decks and guides, briefed the designers' },
   { file: 'webinars.exe', t: 'webinars & streams', meta: 'avito services, 2025', img: 'img2/bp_webinars.webp', res: '30+ videos, streams and podcasts', link: 'https://rutube.ru/plst/624876/',
     part: 'edited the scripts, briefed the creative teams, ran the shoots, managed post-production and the motion graphics' },
-  { file: 'pushkin_225.exe', t: 'pushkin 225', meta: 't-bank, 2024', img: 'img2/yt_5cT6B9nGjTA.webp', res: '300K+ players in the city quest', link: 'https://pushkin.tbank.ru',
+  { file: 'pushkin_225.exe', t: 'pushkin 225', meta: 't-bank, 2024', img: 'img2/yt_5cT6B9nGjTA.webp?v=25', res: '300K+ players in the city quest', link: 'https://pushkin.tbank.ru',
     part: 'pitched merch, mechanics and card designs for the poet’s birthday, wrote the video script and the brief, supervised the shoot' }
 ];
 const deck = $('#deck');
@@ -429,7 +429,7 @@ const CLIPS = [
 ];
 $('#clips').innerHTML = CLIPS.map(c => `
   <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
-    <img src="img2/${c.img}.webp" width="960" height="540" alt="" loading="lazy">
+    <img src="img2/${c.img}.webp?v=25" width="960" height="540" alt="" loading="lazy">
 
     <span class="clip-src">${esc(c.s)}</span>
     <span class="clip-h">${esc(c.h)}</span>

@@ -10,7 +10,7 @@ window.SKILLS = {
       { name: 'what kind of shopper are you?', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/case_quiz.webp',
         did: 'came up with an online video ad where viewers pick the hero’s buys, wrote the script and the brief, supervised the shoot',
         result: '12.1M views', link: 'https://vk.com/video-20225241_456248506' },
-      { name: 'pushkin 225', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/yt_5cT6B9nGjTA.webp',
+      { name: 'pushkin 225', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/yt_5cT6B9nGjTA.webp?v=25',
         did: 'pitched merch, mechanics and card designs for the poet’s birthday, wrote the video script and the brief, supervised the shoot',
         result: '300K+ players in the city quest', link: 'https://pushkin.tbank.ru' },
       { name: 'tinkoff becomes t-bank', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/case_tbank.webp',
@@ -86,7 +86,7 @@ window.SKILLS = {
     where: ['rassvet.digital, blink pr team'],
     lead: 'i pitch stories to journalists, write press releases and articles, and turn research into headlines',
     projects: [
-      { name: 'why gen z can’t focus', org: 'blink × forbes young, 2026', role: 'research & pitch', img: 'img2/pr_forbes.webp',
+      { name: 'why gen z can’t focus', org: 'blink × forbes young, 2026', role: 'research & pitch', img: 'img2/pr_forbes.webp?v=25',
         did: 'ran the survey, found the headline in the data, wrote the text and pitched it to forbes young as an exclusive',
         result: 'forbes, then tass, vesti and kommersant', link: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp' },
       { name: 'the singing plane', org: 'blink × aviasales, 2026', role: 'pr team', img: 'img2/pr_plane.webp',
