@@ -526,3 +526,27 @@ a.clip:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--pink)}
 .node,.case-row,.thumb .role,.sp p,.clip-h,.clip-num p,.skill-where,.res,.meta,.dym,.fin-first,.role-m,.did,.skill-page p,.skill-page li{line-height:1.45}
 .clip-big .clip-h,.dcard h3,.sp-h,.logo-name{line-height:1.1!important}
 .plate > span{line-height:1.2}
+
+/* round 12: spam windows look like real old-school spam */
+.sp{animation:sp-in .01s steps(1) both}
+.sp-main{animation-name:sp-in-c}
+@keyframes sp-in{from{visibility:hidden}to{visibility:visible}}
+@keyframes sp-in-c{from{visibility:hidden;transform:translate(-50%,-50%)}to{visibility:visible;transform:translate(-50%,-50%)}}
+.sp .win-bar{animation:sp-bar .5s steps(1) infinite}
+@keyframes sp-bar{50%{background:linear-gradient(90deg,#c00000,#ff3ec8)}}
+.sp-body{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;background:#fff!important;text-align:center;padding:14px 14px 16px}
+.sp-warn{width:34px;height:30px;animation:sp-blink .5s steps(1) infinite}
+.sp .sp-h{grid-column:2;margin:0;font-family:Impact,"Arial Black","Arial Narrow",sans-serif;font-weight:400;font-size:26px!important;line-height:1.05!important;text-transform:uppercase;letter-spacing:.01em;color:#e00000;animation:sp-col .5s steps(1) infinite}
+.sp-main .sp-h{font-size:34px!important}
+@keyframes sp-col{50%{color:#2433FF}}
+@keyframes sp-blink{50%{opacity:0}}
+.sp .sp-sub{grid-column:1/-1;margin:0;font-size:16px;font-weight:700}
+.sp .win-actions{grid-column:1/-1;justify-content:center;margin-top:6px}
+.sp .sp-go{background:#3BE33B;font-weight:700;outline:2px dashed #e00000;outline-offset:2px;animation:sp-out .5s steps(1) infinite}
+@keyframes sp-out{50%{outline-color:#2433FF}}
+.sp-main .win-body{grid-template-columns:auto 1fr auto}
+.sp-star{display:none}
+@media (max-width:820px){.sp .sp-h{font-size:20px!important}.sp-main .sp-h{font-size:24px!important}.sp-warn{width:24px;height:21px}}
+@media (prefers-reduced-motion:reduce){.sp .win-bar,.sp-warn,.sp .sp-h,.sp .sp-go{animation:none}}
+/* creative lead: three fixed lines on desktop */
+@media (min-width:1101px){.lead-3{max-width:none}.lead-3 .ln{display:block;white-space:nowrap}}

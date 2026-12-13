@@ -30,7 +30,6 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   e.target.classList.add('in');
   if (e.target.matches('[data-num]')) countUp(e.target);
   if (e.target.matches('[data-net], [data-board]')) drawLines(e.target);
-  if (e.target.typeIt) e.target.typeIt();
   if (e.target.matches('[data-edge]')) edgeIn();
   io.unobserve(e.target);
 }), { threshold: .35 });
@@ -104,10 +103,11 @@ $$('[data-type]').forEach(h => {
     if (h.started) return; h.started = true;
     const steps = [];
     [...first].forEach((c, k) => steps.push([90, () => set(first.slice(0, k + 1))]));
-    steps.push([700, () => set(first, true)], [520, () => set('')]);
+    steps.push([1500, () => set(first, true)], [650, () => set('')]);
     [...final].forEach((c, k) => steps.push([k ? 75 : 260, () => set(final.slice(0, k + 1))]));
     let t = 0; steps.forEach(([d, f]) => { t += d; setTimeout(f, t); });
   };
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { h.typeIt(); o.disconnect(); } }), { rootMargin: '0px 0px -45% 0px', threshold: 1 }).observe(h);
 });
 
 /* ---------- clapperboard snaps when it scrolls in, and on click ---------- */
@@ -378,7 +378,7 @@ const DECK = [
   { file: 'webinars.exe', t: 'webinars & streams', meta: 'avito services, 2025', img: 'img2/bp_webinars.webp', res: '30+ videos, streams and podcasts', link: 'https://t.me/avito_uslugi/1753',
     part: 'edited the scripts, briefed the creative teams, ran the shoots and managed post-production' },
   { file: 'new_formats.exe', t: 'new content formats', meta: 'avito services, 2025', img: 'img2/bp_formats.webp', res: '+30% engagement across 4 channels', link: 'https://t.me/avito_uslugi/1665',
-    part: 'tested 10+ new content formats for the social channels, built on audience data' }
+    part: 'looked at what the audience reacts to and launched 10+ new formats for the social channels' }
 ];
 const deck = $('#deck');
 deck.innerHTML = DECK.map((d, k) => `
@@ -420,7 +420,7 @@ hoverHand($('[data-deck]'), $('.cc-deck'), () => [$('.dcard.front .shot', deck)]
 const CLIPS = [
   { s: 'forbes young', img: 'pr_forbes', h: 'Gen Z blame social media, chronic fatigue and lack of sleep for their focus problems', u: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp', big: true },
   { s: 'sostav', img: 'pr_plane', h: 'Blink × Aviasales: how an ad on a 3D map became a viral trend', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
-  { s: 'gazeta.ru', img: 'pr_gazeta', h: 'Survey: 59% of students in Russia turn to lucky rituals before exams', u: 'https://www.gazeta.press/social/news/2026/07/03/28820113.shtml' },
+  { s: 'adindex', img: 'pr_adindex', h: 'Brands battle for a free spot on Blink’s interactive map', u: 'https://adindex.ru/news/digital/2026/08/3/347703.phtml' },
   { s: 'snob', img: 'pr_rituals', h: 'A coin under the heel and a word from AI: the most popular exam superstitions', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' }
 ];
 $('#clips').innerHTML = CLIPS.map(c => `
@@ -494,8 +494,13 @@ function shimmer(host, img, cell) {
     let d; try { d = ox.getImageData(0, 0, W, H).data; } catch (e) { return; }
     cols = Math.round(W / cell); rows = Math.ceil(H / cell); grid = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = Math.min(W - 1, c * cell + (cell >> 1)), y = Math.min(H - 1, r * cell + (cell >> 1)), i = (y * W + x) * 4;
-      grid.push(d[i + 3] < 128 ? null : `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`);
+      const votes = {};
+      for (const fx of [.25, .75]) for (const fy of [.25, .75]) {
+        const x = Math.min(W - 1, Math.floor((c + fx) * cell)), y = Math.min(H - 1, Math.floor((r + fy) * cell)), i = (y * W + x) * 4;
+        const k = d[i + 3] < 128 ? '' : `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; votes[k] = (votes[k] || 0) + 1;
+      }
+      const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0][0];
+      grid.push(best || null);
     }
     edges = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -515,24 +520,24 @@ function shimmer(host, img, cell) {
     if (!grid || t - last < 90) return; last = t;
     const x = cv.getContext('2d'), cw = host.clientWidth / cols;
     for (const [k, v] of live) if (t > v) { const c = k % cols, r = (k / cols) | 0; x.clearRect(c * cw - .5, r * cw - .5, cw + 1, cw + 1); live.delete(k); }
-    const n = Math.max(2, Math.round(edges.length * .035));
+    const n = Math.max(2, Math.round(edges.length * .06));
     for (let i = 0; i < n; i++) {
       const [c, r, nb] = edges[(Math.random() * edges.length) | 0], k = r * cols + c; if (live.has(k)) continue;
       const col = Math.random() < .07 ? ACC[(Math.random() * ACC.length) | 0] : (nb[(Math.random() * nb.length) | 0] || bg);
       x.clearRect(c * cw - .5, r * cw - .5, cw + 1, cw + 1); x.fillStyle = col; x.fillRect(Math.floor(c * cw), Math.floor(r * cw), Math.ceil(cw), Math.ceil(cw));
-      live.set(k, t + 250 + Math.random() * 900);
+      live.set(k, t + 200 + Math.random() * 700);
     }
   }
   new IntersectionObserver(es => es.forEach(e => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(tick); }), { rootMargin: '100px' }).observe(host);
   if (img.complete && img.naturalWidth) read(); else img.addEventListener('load', read);
   addEventListener('resize', size);
 }
-$$('img.band-edge, img.px-corner').forEach(img => {
+$$('img.band-edge').forEach(img => {
   const w = document.createElement('span'); w.className = img.className + ' shim'; w.setAttribute('aria-hidden', 'true');
   img.parentNode.insertBefore(w, img); w.appendChild(img); img.className = 'pixel';
-  shimmer(w, img, img.src.includes('px_corner') ? 64 : 24);
+  shimmer(w, img, 48);
 });
-if (edge) { const wi = $('img', edge); const go = () => edgeDone ? shimmer(edge, wi, 24) : setTimeout(go, 300); go(); }
+if (edge) { const wi = $('img', edge); const go = () => edgeDone ? shimmer(edge, wi, 48) : setTimeout(go, 300); go(); }
 
 /* ---------- typography: no hanging short words ---------- */
 nbspify(document.body);
