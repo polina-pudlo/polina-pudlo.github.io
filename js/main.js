@@ -91,19 +91,24 @@ if (document.fonts) document.fonts.ready.then(relayout);
 relayout();
 $$('.jack, .net, [data-board], [data-num], [data-type], [data-edge]').forEach(el => io.observe(el));
 
-/* "creative" types itself, gets highlighted, then "ideas that sell" types below */
+/* "creative" types itself, gets selected letter by letter like a mouse drag, then "ideas that sell" types below */
 $$('[data-type]').forEach(h => {
   const final = h.textContent.trim(), first = h.dataset.first || '';
   h.innerHTML = `<span class="tw" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>`;
   const tw = $('.tw', h);
-  const set = (a, b, hl) => { tw.innerHTML = (hl ? `<span class="sel">${esc(a)}</span>` : esc(a)) + (b === undefined ? '' : '<br>' + esc(b)); };
+  // n = how many letters from the end of `a` are selected (true = the whole word, settled and blinking)
+  const set = (a, b, n) => {
+    const k = n === true ? a.length : (n || 0), cut = a.length - k;
+    tw.innerHTML = esc(a.slice(0, cut)) + (k ? `<span class="sel${n === true ? ' sel-on' : ''}">${esc(a.slice(cut))}</span>` : '') + (b === undefined ? '' : '<br>' + esc(b));
+  };
   if (reduce || !first) { set(first, final, true); return; }
   set('');
   h.typeIt = () => {
     if (h.started) return; h.started = true;
     const steps = [];
     [...first].forEach((c, k) => steps.push([90, () => set(first.slice(0, k + 1))]));
-    steps.push([700, () => set(first, undefined, true)], [700, () => set(first, '', true)]);
+    [...first].forEach((c, k) => steps.push([k ? 45 : 600, () => set(first, undefined, k + 1)]));
+    steps.push([250, () => set(first, undefined, true)], [900, () => set(first, '', true)]);
     [...final].forEach((c, k) => steps.push([k ? 75 : 200, () => set(first, final.slice(0, k + 1), true)]));
     let t = 0; steps.forEach(([d, f]) => { t += d; setTimeout(f, t); });
   };
