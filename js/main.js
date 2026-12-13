@@ -91,20 +91,20 @@ if (document.fonts) document.fonts.ready.then(relayout);
 relayout();
 $$('.jack, .net, [data-board], [data-num], [data-type], [data-edge]').forEach(el => io.observe(el));
 
-/* "creative" types itself, gets selected and rewritten into "ideas that sell" */
+/* "creative" types itself, gets highlighted, then "ideas that sell" types below */
 $$('[data-type]').forEach(h => {
   const final = h.textContent.trim(), first = h.dataset.first || '';
   h.innerHTML = `<span class="tw" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>`;
   const tw = $('.tw', h);
-  const set = (a, b) => { tw.innerHTML = esc(a) + (b === undefined ? '' : '<br>' + esc(b)); };
-  if (reduce || !first) { set(first, final); return; }
+  const set = (a, b, hl) => { tw.innerHTML = (hl ? `<span class="sel">${esc(a)}</span>` : esc(a)) + (b === undefined ? '' : '<br>' + esc(b)); };
+  if (reduce || !first) { set(first, final, true); return; }
   set('');
   h.typeIt = () => {
     if (h.started) return; h.started = true;
     const steps = [];
     [...first].forEach((c, k) => steps.push([90, () => set(first.slice(0, k + 1))]));
-    steps.push([900, () => set(first, '')]);
-    [...final].forEach((c, k) => steps.push([k ? 75 : 200, () => set(first, final.slice(0, k + 1))]));
+    steps.push([700, () => set(first, undefined, true)], [700, () => set(first, '', true)]);
+    [...final].forEach((c, k) => steps.push([k ? 75 : 200, () => set(first, final.slice(0, k + 1), true)]));
     let t = 0; steps.forEach(([d, f]) => { t += d; setTimeout(f, t); });
   };
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { h.typeIt(); o.disconnect(); } }), { rootMargin: '0px 0px -45% 0px', threshold: 1 }).observe(h);
@@ -373,12 +373,12 @@ if (location.hash === '#cv') $('#cv-dlg').showModal();
 const DECK = [
   { file: 'freelance_start.exe', t: 'freelance start', meta: 'skillbox × avito services, 2025', img: 'img2/bp_skillbox.webp', res: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start',
     part: 'proofread the scripts, looked after the shoot, then managed post-production and the release' },
-  { file: 'beauty_course.exe', t: 'a course for beauty pros', meta: 'avito beauty × authentica × dikidi, 2025', img: 'img2/bp_beauty.webp', res: '700+ applications, relaunched in 2026', link: 'https://t.me/avito_uslugi/1725',
+  { file: 'beauty_course.exe', t: 'a course for beauty pros', meta: 'avito beauty × authentica × dikidi, 2025', img: 'img2/bp_beauty.webp', res: '700+ applications, relaunched in 2026', link: 'https://snob.ru/news/avito-zapustit-kurs-po-upravleniiu-biznesom-v-sfere-krasoty/',
     part: 'built the concept, made the decks and guides, briefed the designers' },
-  { file: 'webinars.exe', t: 'webinars & streams', meta: 'avito services, 2025', img: 'img2/bp_webinars.webp', res: '30+ videos, streams and podcasts', link: 'https://t.me/avito_uslugi/1753',
-    part: 'edited the scripts, briefed the creative teams, ran the shoots and managed post-production' },
-  { file: 'new_formats.exe', t: 'new content formats', meta: 'avito services, 2025', img: 'img2/bp_formats.webp', res: '+30% engagement across 4 channels', link: 'https://t.me/avito_uslugi/1665',
-    part: 'looked at what the audience reacts to and launched 10+ new formats for the social channels' }
+  { file: 'webinars.exe', t: 'webinars & streams', meta: 'avito services, 2025', img: 'img2/bp_webinars.webp', res: '30+ videos, streams and podcasts', link: 'https://rutube.ru/plst/624876/',
+    part: 'edited the scripts, briefed the creative teams, ran the shoots, managed post-production and the motion graphics' },
+  { file: 'pushkin_225.exe', t: 'pushkin 225', meta: 't-bank, 2024', img: 'img2/yt_5cT6B9nGjTA.webp', res: '300K+ players in the city quest', link: 'https://pushkin.tbank.ru',
+    part: 'pitched merch, mechanics and card designs for the poet’s birthday, wrote the video script and the brief, supervised the shoot' }
 ];
 const deck = $('#deck');
 deck.innerHTML = DECK.map((d, k) => `
@@ -540,6 +540,21 @@ $$('img.band-edge, img.px-corner').forEach(img => {
 if (edge) { const wi = $('img', edge); const go = () => edgeDone ? shimmer(edge, wi, 48) : setTimeout(go, 300); go(); }
 
 /* ---------- typography: no hanging short words ---------- */
+/* youtube: cards stretch to fill the window exactly, so the gaps to both braces match */
+(() => {
+  const yt = $('.yt'), row = $('.yt-row'); if (!yt || !row) return;
+  const fit = () => {
+    row.style.removeProperty('--cw');
+    if (innerWidth <= 820) return;
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 48;
+    const braces = $$('.brace', yt).reduce((a, b) => a + b.offsetWidth, 0) + 2 * (parseFloat(getComputedStyle(yt).columnGap) || 16);
+    const avail = yt.clientWidth - braces;
+    const n = Math.max(1, Math.round((avail + gap) / (304 + gap)));
+    row.style.setProperty('--cw', Math.floor((avail - (n - 1) * gap) / n) + 'px');
+  };
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+})();
+
 nbspify(document.body);
 relayout();
 })();

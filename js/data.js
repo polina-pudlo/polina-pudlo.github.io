@@ -60,7 +60,10 @@ window.SKILLS = {
         result: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start' },
       { name: 'a course for beauty pros', org: 'avito services, 2025', role: 'content manager', img: 'img2/bp_beauty.webp',
         did: 'built the concept with the team, made the decks and guides, briefed the designers and filled the programme',
-        result: '700+ applications, relaunched in 2026', link: 'https://www.avito.ru/services/beauty-help/' }
+        result: '700+ applications, relaunched in 2026', link: 'https://snob.ru/news/avito-zapustit-kurs-po-upravleniiu-biznesom-v-sfere-krasoty/' },
+      { name: 'webinars & streams', org: 'avito services, 2025', role: 'content manager', img: 'img2/bp_webinars.webp',
+        did: 'edited the scripts, briefed the creative teams, ran the shoots, managed post-production and the motion graphics',
+        result: '30+ videos, streams and podcasts', link: 'https://rutube.ru/plst/624876/' }
     ]
   },
   events: {

@@ -582,3 +582,4 @@ a.clip:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--pink)}
 @media (min-width:821px){.zz{margin-top:-50px}}
 @media (max-width:820px){.zz{margin-bottom:28px}}
 .foot{padding-top:clamp(40px,6vw,88px)}
+@media (min-width:821px){.yt-row .card{width:var(--cw,304px)}}
