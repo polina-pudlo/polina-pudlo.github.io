@@ -102,16 +102,18 @@ window.SKILLS = {
   }
 };
 
-// no hanging short words: glue a, in, of, and, the… to the next word
+// no hanging short words: glue a, in, of, and, the… and numbers to the next word
 window.nbspify = function (root) {
-  const re = /(^|[\s(«“])(a|an|the|i|in|on|at|to|of|for|and|or|by|with|from|as|is|it|its|my|we|up|so|no|per|via|but|her|his|our|all|you|&|×|—|–)\s+/gi;
+  const W = 'a|an|the|i|in|on|at|to|of|for|and|or|nor|by|with|from|as|is|it|its|my|we|up|so|no|per|via|but|her|his|our|all|you|your|be|if|vs|into|onto|than|that|this|me|do|are|not|how|what|who|out|off|over|after|about|own|each|both|every|any|when|where|while|then|one|&|×|—|–';
+  // a short word (or a number) after a space/start, followed by an ordinary space → glue with a no-break space
+  const re = new RegExp('(^|[\\s(«“\\u00a0])(' + W + '|\\d[\\w.,+%–-]*)[ \\t\\n\\r]+', 'gi');
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: n => n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
   });
   const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
   nodes.forEach(n => {
     let t = n.nodeValue, prev;
-    do { prev = t; t = t.replace(re, (m, a, b) => a + b + ' '); } while (t !== prev);
+    do { prev = t; t = t.replace(re, (m, a, b) => a + b + '\u00a0'); } while (t !== prev);
     if (t !== n.nodeValue) n.nodeValue = t;
   });
 };

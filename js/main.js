@@ -431,7 +431,7 @@ const CLIPS = [
 $('#clips').innerHTML = CLIPS.map(c => `
   <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
     <img src="img2/${c.img}.webp" width="960" height="540" alt="" loading="lazy">
-    ${c.big ? '<span class="clip-stamp" aria-hidden="true">featured in <b>Forbes</b></span>' : ''}
+
     <span class="clip-src">${esc(c.s)}</span>
     <span class="clip-h">${esc(c.h)}</span>
   </a>`).join('');
