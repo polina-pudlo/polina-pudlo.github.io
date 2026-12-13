@@ -4,12 +4,34 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/* ---------- intro: spam windows pop up, close them or claim the candidate ---------- */
+(function spam() {
+  const box = $('#spam'); if (!box || location.hash) return;
+  const wins = $$('.sp', box);
+  box.hidden = false; document.documentElement.classList.add('spam-on');
+  wins.forEach(w => { w.style.animationDelay = reduce ? '0s' : (+w.style.getPropertyValue('--d') * 0.22) + 's'; });
+  const done = () => { box.classList.add('gone'); document.documentElement.classList.remove('spam-on'); setTimeout(() => { box.hidden = true; }, reduce ? 0 : 420); };
+  const closeOne = w => {
+    w.classList.add('shut');
+    setTimeout(() => { w.remove(); if (!$('.sp', box)) done(); }, reduce ? 0 : 160);
+  };
+  const closeAll = () => $$('.sp', box).forEach((w, k) => setTimeout(() => closeOne(w), reduce ? 0 : k * 70));
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-sp-x]')) closeOne(e.target.closest('.sp'));
+    else if (e.target.closest('[data-sp-claim], [data-sp-all]')) closeAll();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeAll(); });
+  setTimeout(() => { const b = $('.sp-go', box); if (b) b.focus({ preventScroll: true }); }, reduce ? 0 : 1300);
+})();
+
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   e.target.classList.add('in');
   if (e.target.matches('[data-num]')) countUp(e.target);
   if (e.target.matches('[data-net], [data-board]')) drawLines(e.target);
+  if (e.target.typeIt) e.target.typeIt();
+  if (e.target.matches('[data-edge]')) $('.edge-wk').classList.add('in');
   io.unobserve(e.target);
 }), { threshold: .35 });
 
@@ -68,15 +90,24 @@ addEventListener('load', relayout);
 addEventListener('resize', relayout);
 if (document.fonts) document.fonts.ready.then(relayout);
 relayout();
-$$('.jack, .net, [data-board], [data-num], [data-type]').forEach(el => io.observe(el));
+$$('.jack, .net, [data-board], [data-num], [data-type], [data-edge]').forEach(el => io.observe(el));
 
-/* "ideas that sell" types itself */
+/* "creative" types itself, gets selected and rewritten into "ideas that sell" */
 $$('[data-type]').forEach(h => {
-  const txt = h.textContent.trim();
-  const ch = (c, k) => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--k:${k}">${esc(c)}</span>`;
-  const cut = txt.lastIndexOf(' ') + 1;
-  h.innerHTML = [...txt.slice(0, cut)].map((c, k) => ch(c, k)).join('') +
-    `<span style="white-space:nowrap">${[...txt.slice(cut)].map((c, k) => ch(c, k + cut)).join('')}<span class="caret" aria-hidden="true"></span></span>`;
+  const final = h.textContent.trim(), first = h.dataset.first || '';
+  h.innerHTML = `<span class="tw" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>`;
+  const tw = $('.tw', h);
+  const set = (t, sel) => { tw.innerHTML = sel ? `<span class="sel">${esc(t)}</span>` : esc(t); };
+  if (reduce || !first) { set(final); return; }
+  set('');
+  h.typeIt = () => {
+    if (h.started) return; h.started = true;
+    const steps = [];
+    [...first].forEach((c, k) => steps.push([90, () => set(first.slice(0, k + 1))]));
+    steps.push([700, () => set(first, true)], [520, () => set('')]);
+    [...final].forEach((c, k) => steps.push([k ? 75 : 260, () => set(final.slice(0, k + 1))]));
+    let t = 0; steps.forEach(([d, f]) => { t += d; setTimeout(f, t); });
+  };
 });
 
 /* ---------- clapperboard snaps when it scrolls in, and on click ---------- */
@@ -121,7 +152,7 @@ $$('.tag').forEach(t => t.addEventListener('click', e => {
 $$('[data-close-skill]').forEach(b => b.addEventListener('click', closeSkill));
 
 /* bzik-style click-click: the hand sits on a tag and presses it; it follows your hover */
-const cc = $('.cc'), board = $('[data-board]');
+const cc = $('.board .cc'), board = $('[data-board]');
 let ccTarget = $('.tag[data-skill="casting"]');
 function placeHand(t) {
   if (!cc || !t) return;
@@ -157,23 +188,32 @@ addEventListener('pageshow', () => wave.classList.remove('go'));
 /* ---------- youtube ---------- */
 const SHOWS = [
   { id: 'IfekmgcSF0w', t: 'Liar’s Bar in Real Life', ch: 'Oleg Koffi', v: '970K',
-    my: 'scouted the location, found every prop for the set and coordinated the shoot from start to wrap' },
+    my: 'found the location and every prop for the set, then coordinated the shoot' },
   { id: 'FMY9kaE3d9s', t: 'Guess the Couple', ch: 'dilblin', v: '1.5M',
-    my: 'wrote the character profiles, prepared the release forms for the participants and coordinated the set' },
+    my: 'found the players, prepared the release forms and coordinated the set' },
   { id: 'XRpfHQ6bwJw', t: 'I Locked 17 People in a Supermarket', ch: 'Andrey Kokoshka', v: '2.24M',
-    my: 'character profiles, release forms and the set, plus the brand part: the integration idea and the blogger' },
+    my: 'ran the set and the brand part: came up with the integration idea and found the blogger' },
   { id: '42JQUmfSBBw', t: 'Find the Father and His Son', ch: 'dilblin', v: '1.97M',
-    my: 'wrote the character profiles, prepared the release forms for the participants and coordinated the set' },
+    my: 'prepared the release forms for every player and coordinated the whole set from start to wrap' },
   { id: 'ddCRVk3Pg_s', t: 'I Don’t Believe It', ch: 'Lyosha Koresh', v: '2.8M',
-    my: 'came up with the creative ideas for the episode and wrote several versions of every challenge' },
+    my: 'came up with the creative ideas and several versions of every challenge' },
   { id: 'Ts750c0EmDs', t: '100 Very Weird Products', ch: 'Oleg Koffi', v: '215K',
-    my: 'found the location and the products themselves, all the strange things we tested on camera' }
+    my: 'found the location and the products: every strange thing we tested' }
 ];
+/* a pure pixel triangle, no square */
+const PLAY = (() => {
+  const tri = (n, ox, oy) => {
+    const top = [], bot = [];
+    for (let c = 0; c < n; c++) { top.push(`${c + ox},${c + oy}`, `${c + 1 + ox},${c + oy}`); bot.unshift(`${c + 1 + ox},${2 * n - 1 - c + oy}`, `${c + ox},${2 * n - 1 - c + oy}`); }
+    return top.concat(bot).join(' ');
+  };
+  return `<svg class="play" viewBox="0 0 10 19" shape-rendering="crispEdges" aria-hidden="true"><polygon fill="#000" points="${tri(10, 0, 0)}"/><polygon fill="#fff" points="${tri(8, 1, 2)}"/></svg>`;
+})();
 $('#yt-row').innerHTML = SHOWS.map(s => `
   <article class="card">
     <a class="thumb" href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener" aria-label="watch ${esc(s.t)} on youtube">
       <img src="img2/yt_${s.id}.webp" width="960" height="540" alt="" draggable="false">
-      <img class="play pixel" src="img2/play.png" alt="" draggable="false">
+      ${PLAY}
       <span class="role"><b>my part</b>${esc(s.my)}</span>
     </a>
     <h3>${esc(s.t)}</h3>
@@ -215,25 +255,52 @@ function hSlider(scroller, slider) {
 }
 hSlider($('[data-yt]'), $('[data-slider-for="yt"]'));
 
+/* the same click-click hand on youtube covers and brand cards */
+function hoverHand(scope, hand, items, anchor, idleK) {
+  if (!scope || !hand) return;
+  const host = hand.parentElement;
+  const place = el => {
+    const a = (anchor ? anchor(el) : el).getBoundingClientRect(), b = host.getBoundingClientRect();
+    hand.style.left = (a.right - b.left - 30 + host.scrollLeft) + 'px';
+    hand.style.top = (a.bottom - b.top - 30) + 'px';
+  };
+  let cur = null;
+  const idle = () => { const list = items(); cur = list[Math.min(idleK, list.length - 1)]; if (cur) { place(cur); hand.classList.add('on'); } };
+  scope.addEventListener('mouseover', e => { const el = items().find(x => x.contains(e.target)); if (el && el !== cur) { cur = el; place(el); } });
+  scope.addEventListener('mouseleave', idle);
+  addEventListener('resize', () => cur && place(cur));
+  addEventListener('load', idle); idle();
+  hand.relayout = () => { cur = null; idle(); };
+}
+hoverHand($('[data-yt]'), $('.cc-yt'), () => $$('.card', $('#yt-row')), el => $('.thumb', el), 1);
+
 /* ---------- creative cases ---------- */
 const CASES = [
-  { f: 'special project', b: 'citydrive', i: 'kids’ carsharing: a special city activation where we gave kids rides in vorontsovsky park', r: 'vorontsovsky park',
-    img: 'img2/case_citydrive.png', px: true, title: 'citydrive: kids’ carsharing',
-    text: 'a special city activation for citydrive, made in the rassvet.digital creative department: a kids’ carsharing in vorontsovsky park, where we gave children rides.',
-    stats: [] },
+  { f: 'city activation', b: 'citydrive', i: 'mini-carsharing for children’s day: kids rode toy electric cars for free in vorontsovsky park', r: '39.6K views',
+    img: 'img2/case_minisharing.webp', title: 'citydrive: mini-carsharing',
+    text: 'for children’s day citydrive opened a mini-carsharing in vorontsovsky park. on may 31 kids aged 1 to 6 rode toy electric cars for free: a parent only had to show their citydrive account to the promoter.',
+    stats: ['39.6K views on citydrive’s telegram post'], link: 'https://t.me/citydriveru/1370', linkText: 'open the post' },
   { f: 'quiz video', b: 't-bank', i: 'what kind of shopper are you? an interactive story where the viewer picks what the hero buys', r: '12.1M views',
     img: 'img2/case_quiz.webp', title: 't-bank: what kind of shopper are you?',
     text: 'an interactive quiz story for t-bank. i came up with the idea, wrote the quiz script and the characters, the olv script and the production brief, then supervised the shoot and analysed the results.',
     stats: ['12.1M views'], link: 'https://vk.com/video-20225241_456248506', linkText: 'watch the video' },
-  { f: 'city quest', b: 't-bank', i: 'pushkin 225: merch, card designs and a quest through the city for the poet’s birthday', r: '300K+ players',
+  { f: 'special project', b: 't-bank', i: 'pushkin 225: merch, card designs and a city quest for the poet’s birthday', r: '300K+ players',
     img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
     text: 'for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief, supervised the shoot and wrote the report.',
-    stats: ['300K+ players'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
-  { f: 'award & festival', b: 'rassvet.award', i: 'a pr award where people win, not companies, plus spektrum, a one-day festival of talks', r: '500+ guests',
+    stats: ['300K+ players in the city quest'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
+  { f: 'rebrand', b: 't-bank', i: 'special projects for the moment tinkoff got its new name and became t-bank', r: 'june 2024',
+    img: 'img2/case_tbank.webp', title: 'tinkoff becomes t-bank',
+    text: 'as a creative copywriter at t-bank i came up with ideas and wrote copy for the special projects around the rebrand, when tinkoff became t-bank.',
+    stats: [], link: 'https://www.tbank.ru/finance/blog/goes-tbank/', linkText: 'read about the rebrand' },
+  { f: 'brand on a map', b: 'aviasales × blink', i: 'a singing aviasales plane hidden on blink’s 3d map: tap it and it plays a catchy jingle', r: '1.5B views',
+    img: 'img2/pr_plane.webp', title: 'blink × aviasales: the singing plane',
+    text: 'an aviasales plane on bird legs, hidden over antarctica on blink’s 3d map. tap it and it sings a jingle. the video of it went viral on its own.',
+    stats: ['1.5B organic views', '6M+ taps on the plane'], link: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html', linkText: 'read the case' },
+  { f: 'award & festival', b: 'rassvet.award', i: 'a pr award where people win, not companies, plus spektrum, a one-day festival of talks', r: '300+ guests',
     img: 'img2/case_award.webp', title: 'rassvet.award & spektrum',
-    text: 'rassvet.award is a pr award for the digital and it market that honours the people behind campaigns, not the companies. in 2026 it ran together with spektrum, a one-day festival in moscow: talks in the day, the ceremony in the evening. i helped organise it.',
-    stats: ['500+ guests', '13 projects awarded', 'a 300,000 rub grand prix'], link: 'https://award.rassvet.digital/', linkText: 'open the award' },
-  { f: 'city activation', b: 'tochka bank', i: 'a branded water truck “took all the water out” of a conference, and a 3-metre wet-floor sign stood in the city', r: '1.2M+ offline reach',
+    text: 'rassvet.award is a pr award that honours the people behind campaigns, not the companies. in september 2026 it ran together with spektrum, a one-day festival in moscow: talks in the day, the ceremony in the evening. i managed the production.',
+    stats: ['34 speakers', '33 judges', '300+ guests'], link: 'https://award.rassvet.digital/', linkText: 'open the award' },
+  { f: 'city activation', b: 'tochka bank', i: 'a branded water truck “took all the water out” of a conference, and wet-floor signs stood in the city', r: '1.2M+ offline reach',
     img: 'img2/case_tochka.webp', title: 'tochka bank × tok conference',
     text: 'a city activation by the rassvet.digital creative department: a branded water truck drove around moscow, and 3-metre “caution: wet floor” signs stood in the city.',
     stats: ['~800K offline reach for the truck', '410K for the signs', '450K+ reach in seeding'], link: 'https://rassvet.digital/projects/tochkabank', linkText: 'read the case' }
@@ -280,7 +347,7 @@ $('#cases').addEventListener('click', e => {
   $('#case-title').textContent = c.title;
   const body = $('.case-body', caseDlg);
   body.classList.toggle('no-img', !c.img);
-  body.innerHTML = `${c.img ? `<img${c.px ? ' class="px"' : ''} src="${c.img}" alt="">` : ''}
+  body.innerHTML = `${c.img ? `<img src="${c.img}" alt="">` : ''}
     <div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.stats.map(s => `<p class="c-stat">${esc(s)}</p>`).join('')}</div>
     <div class="win-actions">${c.link ? `<a class="w-btn" href="${c.link}" target="_blank" rel="noopener">${c.linkText}</a>` : ''}<button class="w-btn" type="button" data-close>close</button></div>`;
   nbspify(body);
@@ -292,24 +359,30 @@ $$('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
 });
 $$('[data-open-cv]').forEach(b => b.addEventListener('click', () => $('#cv-dlg').showModal()));
+const mailDlg = $('#mail-dlg');
+$$('[data-open-mail]').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); mailDlg.showModal(); }));
+$('[data-copy-mail]').addEventListener('click', async e => {
+  const b = e.currentTarget, addr = $('#mail-addr').textContent;
+  try { await navigator.clipboard.writeText(addr); }
+  catch (_) { const r = document.createRange(); r.selectNodeContents($('#mail-addr')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); }
+  b.textContent = 'copied!'; setTimeout(() => { b.textContent = 'copy the address'; }, 1600);
+});
 if (location.hash === '#cv') $('#cv-dlg').showModal();
 
 /* ---------- brand production deck ---------- */
 const DECK = [
-  { file: 'freelance_start.exe', t: 'freelance start', label: 'skillbox × avito services, 2025', img: 'img2/bp_skillbox.webp', res: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start',
-    part: 'project manager. i proofread the scripts, looked after the shoot on set, then coordinated the edit and the release.' },
-  { file: 'beauty_course.exe', t: 'course for beauty pros', label: 'avito services, 2025', img: 'img2/bp_avito.webp', res: '4 live sessions, 700+ applications', link: 'https://www.avito.ru/services/beauty-help/',
-    part: 'i built the concept with the team, made the decks and guides, briefed the designers and filled the programme. in 2026 avito turned it into an online intensive.' },
-  { file: 'pushkin_for_everyone.exe', t: 'pushkin for everyone', label: 't-bank ad, 2024', img: 'img2/yt_5cT6B9nGjTA.webp', res: 'a brand ad for pushkin’s 225th', link: 'https://www.youtube.com/watch?v=5cT6B9nGjTA',
-    part: 'i wrote the video script and the production brief, then supervised the shoot.' }
+  { file: 'freelance_start.exe', t: 'freelance start', meta: 'skillbox × avito services, 2025', img: 'img2/bp_skillbox.webp', res: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start',
+    part: 'proofread the scripts, looked after the shoot, then ran the edit and the release' },
+  { file: 'beauty_course.exe', t: 'a course for beauty pros', meta: 'avito services, 2025', img: 'img2/bp_avito.webp', res: '700+ applications, relaunched in 2026', link: 'https://www.avito.ru/services/beauty-help/',
+    part: 'built the concept, made the decks and guides, briefed the designers' }
 ];
 const deck = $('#deck');
 deck.innerHTML = DECK.map((d, k) => `
   <div class="win dcard" data-k="${k}">
     <div class="win-bar"><span>${d.file}</span><button class="win-x" type="button" aria-label="send to back" data-deck-next>×</button></div>
     <div class="win-body">
-      <a class="shot" href="${d.link}" target="_blank" rel="noopener" aria-label="watch ${esc(d.t)}"><img src="${d.img}" alt=""><img class="play pixel" src="img2/play.png" alt=""></a>
-      <div><h3>${esc(d.t)}</h3><span class="label">${esc(d.label)}</span><p class="res">${esc(d.res)}</p><p class="part"><b>what i did</b>${esc(d.part)}</p></div>
+      <a class="shot" href="${d.link}" target="_blank" rel="noopener" aria-label="watch ${esc(d.t)}"><img src="${d.img}" alt="">${PLAY}</a>
+      <div class="dc-txt"><h3>${esc(d.t)}</h3><p class="meta">${esc(d.meta)}</p><p class="part"><b>what i did</b>${esc(d.part)}</p><p class="res">${esc(d.res)}</p><a class="w-btn" href="${d.link}" target="_blank" rel="noopener">open the project</a></div>
     </div>
   </div>`).join('');
 let order = DECK.map((_, k) => k);
@@ -321,7 +394,7 @@ function layDeck() {
     c.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
     $$('a,button', c).forEach(el => el.tabIndex = i === 0 ? 0 : -1);
   });
-  $('.deck-count').textContent = `${order[0] + 1} / ${order.length}`;
+  const h = $('.cc-deck'); if (h && h.relayout) setTimeout(h.relayout, 520);
 }
 function deckNext() {
   const front = $(`.dcard[data-k="${order[0]}"]`, deck);
@@ -337,57 +410,35 @@ $('[data-deck]').addEventListener('click', e => {
   if (c) { const k = +c.dataset.k; while (order[0] !== k) order.push(order.shift()); layDeck(); }
 });
 layDeck();
+hoverHand($('[data-deck]'), $('.cc-deck'), () => [$('.dcard.front .shot', deck)], null, 0);
 
-/* ---------- press desk: scattered windows you can drag ---------- */
-const PRESS = [
-  { s: 'sostav.ru', img: 'press_sostav', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html', x: '0%', y: '0px', r: -3 },
-  { s: 'spark.ru', img: 'press_spark', u: 'https://spark.ru/user/179532/blog/351233/1-5-mlrd-prosmotrov-kak-poyuschij-samolyotik-aviasejls-na-karte-v-prilozhenii-blink-zavirusilsya-v-sotssetyah', x: '35%', y: '24px', r: 2 },
-  { s: 'snob.ru', img: 'press_snob', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/', x: '68%', y: '0px', r: 4 },
-  { s: 'skillbox media', img: 'press_skillbox', u: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/', x: '3%', y: '290px', r: 3 },
-  { s: 'peterburg2.ru', img: 'press_p2', u: 'https://peterburg2.ru/news/bolshinstvo-molodyh-rossiyan-polagayutsya-na-ritualy-pered-ekzamenami-243447.html', x: '68%', y: '284px', r: -4 },
-  { s: 'sostav.ru', img: 'press_sostav_cd', u: 'https://www.sostav.ru/publication/tarif-trojka-na-maslenitsu-ot-sitidrajva-i-rassvet-digital-82825.html', x: '36%', y: '310px', r: -1.5 },
-  { s: 'rambler', img: 'press_rambler', u: 'https://weekend.rambler.ru/read/56714128-molodye-rossiyane-prodolzhayut-verit-v-ekzamenatsionnye-primety/', x: '16%', y: '540px', r: 2.5 }
+/* ---------- press clippings: straight, dashed, forbes first ---------- */
+const CLIPS = [
+  { s: 'forbes young', img: 'pr_forbes', h: 'В проблемах с концентрацией зумеры винят соцсети, хроническую усталость и недосып', u: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp', big: true },
+  { s: 'sostav', img: 'pr_plane', h: 'Кейс Blink и «Авиасейлс»: как превратить рекламу на 3D-карте в вирусный тренд', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
+  { s: 'piter.tv', img: 'pr_brig', h: 'Бриг «Алые паруса» добавили на 3D-карту Петербурга', u: 'https://piter.tv/event/cifrovaya_versiya_briga_Alie_parusa_/' },
+  { s: 'skillbox media', img: 'pr_skillbox', h: 'Пятак под пяткой, мемы и ИИ: как зумеры настраиваются на удачу перед экзаменами', u: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/' },
+  { s: 'snob', img: 'pr_rituals', h: 'Пятак под пяткой и поддержка от ИИ: названы самые популярные приметы перед экзаменами', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' },
+  { s: 'peterburg2', img: 'pr_p2', h: 'Монета под пяткой и ИИ-предсказания: почему молодёжь снова верит в приметы', u: 'https://peterburg2.ru/news/bolshinstvo-molodyh-rossiyan-polagayutsya-na-ritualy-pered-ekzamenami-243447.html' }
 ];
-const desk = $('#desk');
-desk.innerHTML = PRESS.map((p, k) => `
-  <div class="win pwin" style="--x:${p.x};--y:${p.y};--r:${p.r}deg;z-index:${k + 1}">
-    <div class="win-bar"><span>${esc(p.s)}</span><span aria-hidden="true">▢</span></div>
-    <a href="${p.u}" target="_blank" rel="noopener" draggable="false"><img src="img2/${p.img}.webp" width="960" height="570" alt="article on ${esc(p.s)}" draggable="false"></a>
-  </div>`).join('') + `
-  <div class="win pwin pwin-txt" style="--x:56%;--y:580px;--r:-2deg;z-index:20">
-    <div class="win-bar"><span>numbers.txt</span><span aria-hidden="true">▢</span></div>
-    <dl><dt>reach</dt><dd>1.5B views for the singing plane, 3.26M for scarlet sails on the blink map</dd>
-    <dt>media list</dt><dd>200+ journalists</dd><dt>forbes</dt><dd>3 exclusives</dd></dl>
-  </div>`;
-let zTop = 30;
-$$('.pwin', desk).forEach(w => {
-  let d = null, moved = 0;
-  w.addEventListener('pointerdown', e => {
-    if (innerWidth <= 820) return;
-    d = { x: e.clientX, y: e.clientY, l: w.offsetLeft, t: w.offsetTop }; moved = 0;
-    w.style.zIndex = ++zTop; w.setPointerCapture(e.pointerId);
-  });
-  w.addEventListener('pointermove', e => {
-    if (!d) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y;
-    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
-    if (moved < 5) return;
-    w.classList.add('drag');
-    w.style.left = (d.l + dx) + 'px'; w.style.top = (d.t + dy) + 'px';
-  });
-  const up = () => { d = null; w.classList.remove('drag'); };
-  w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
-  w.addEventListener('click', e => { if (moved > 5) { e.preventDefault(); moved = 0; } }, true);
-});
+$('#clips').innerHTML = CLIPS.map(c => `
+  <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
+    <img src="img2/${c.img}.webp" width="960" height="540" alt="" loading="lazy">
+    <span class="clip-src">${esc(c.s)}</span>
+    <span class="clip-h" lang="ru">${esc(c.h)}</span>
+  </a>`).join('');
 
-/* ---------- footer confetti ---------- */
+/* ---------- footer confetti: every square on its own, never in pairs ---------- */
 const conf = $('.confetti');
 if (conf) {
   const cols = ['#FFE81A', '#FF3EC8', '#00E5FF', '#2433FF', '#fff', '#3BE33B'];
-  let h = '';
-  for (let k = 0; k < 46; k++) {
-    const s = [16, 16, 24, 32][k % 4];
-    h += `<i style="left:${(k * 37 % 97)}%;top:${(k * 53 % 80)}%;width:${s}px;height:${s}px;background:${cols[k % cols.length]};animation-delay:${(k % 7) * .35}s"></i>`;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const C = 14, Rw = 4; let h = '';
+  for (let r = 0; r < Rw; r++) for (let c = 0; c < C; c++) {
+    if ((r + c) % 2) continue;
+    const sz = [16, 16, 24, 32][Math.floor(rnd() * 4)];
+    const x = (c + .2 + rnd() * .5) / C * 100, y = (r + .15 + rnd() * .5) / Rw * 100;
+    h += `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(rnd() * cols.length)]};animation-duration:${(1.8 + rnd() * 2.2).toFixed(2)}s;animation-delay:${(rnd() * 3).toFixed(2)}s"></i>`;
   }
   conf.innerHTML = h;
 }
