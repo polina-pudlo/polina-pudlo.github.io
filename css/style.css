@@ -581,3 +581,4 @@ a.clip:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--pink)}
 .zz{height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cpath d='M0 1 L24 23 L48 1' fill='none' stroke='%23000' stroke-width='1.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 0 0/48px 24px repeat-x}
 @media (min-width:821px){.zz{margin-top:-50px}}
 @media (max-width:820px){.zz{margin-bottom:28px}}
+.foot{padding-top:clamp(40px,6vw,88px)}
