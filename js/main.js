@@ -17,8 +17,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
   };
   const closeAll = () => $$('.sp', box).forEach((w, k) => setTimeout(() => closeOne(w), reduce ? 0 : k * 70));
   box.addEventListener('click', e => {
-    if (e.target.closest('[data-sp-x]')) closeOne(e.target.closest('.sp'));
-    else if (e.target.closest('[data-sp-claim], [data-sp-all]')) closeAll();
+    if (e.target.closest('button')) closeAll(); // any button on any window closes them all
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeAll(); });
   setTimeout(() => { const b = $('.sp-go', box); if (b) b.focus({ preventScroll: true }); }, reduce ? 0 : 1300);
