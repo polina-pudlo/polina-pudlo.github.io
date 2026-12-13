@@ -550,3 +550,12 @@ a.clip:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--pink)}
 @media (prefers-reduced-motion:reduce){.sp .win-bar,.sp-warn,.sp .sp-h,.sp .sp-go{animation:none}}
 /* creative lead: three fixed lines on desktop */
 @media (min-width:1101px){.lead-3{max-width:none}.lead-3 .ln{display:block;white-space:nowrap}}
+
+/* round 13 */
+.clapper:hover img,.clapper.snap img{animation:none}
+.strike-pen{stroke:#000;stroke-width:3.2}
+.strike-pen path{stroke-dasharray:140;stroke-dashoffset:140}
+.arrow-1{stroke:#000;stroke-width:2}
+.arrow-1 path{stroke-dasharray:200;stroke-dashoffset:200}
+.arrow-1 path+path{stroke-dasharray:60;stroke-dashoffset:60}
+@media (prefers-reduced-motion:reduce){.arrow-1 path{stroke-dashoffset:0}}

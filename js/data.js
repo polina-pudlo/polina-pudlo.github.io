@@ -50,7 +50,7 @@ window.SKILLS = {
     ]
   },
   production: {
-    title: 'production',
+    title: 'brand production',
     short: 'i run brand content from the brief to the release: the shoot, post-production and everything around it',
     where: ['avito services', 'skillbox × avito services'],
     lead: 'courses, webinars and videos for brands: i plan the content, run the shoot and manage post-production through to the release',
@@ -89,9 +89,9 @@ window.SKILLS = {
       { name: 'the singing plane', org: 'blink × aviasales, 2026', role: 'pr team', img: 'img2/pr_plane.webp',
         did: 'an aviasales plane on bird legs, hidden over antarctica on blink’s 3d map. tap it and it sings a catchy jingle',
         result: '1.5B organic views, 6M+ taps', link: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
-      { name: 'scarlet sails on the map', org: 'blink, june 2026', role: 'pitched the news', img: 'img2/pr_brig.webp',
-        did: 'the scarlet sails brig sailed across blink’s 3d map of st petersburg in sync with the real ship on graduation night',
-        result: '3.26M potential audience', link: 'https://piter.tv/event/cifrovaya_versiya_briga_Alie_parusa_/' },
+      { name: 'brands on the map', org: 'blink, 2026', role: 'pr team', img: 'img2/pr_adindex.webp',
+        did: 'blink invited brands to put their own meme on its 3d map and promised to build the best idea for free',
+        result: 'x5 club, yota, perekrestok, cofix and more joined', link: 'https://adindex.ru/news/digital/2026/08/3/347703.phtml' },
       { name: 'good-luck rituals before exams', org: 'blink × skillbox, 2026', role: 'research & pitch', img: 'img2/pr_rituals.webp',
         did: 'a survey of 1,000 students aged 17–24 about the rituals they use before exams. i found the headline and pitched it',
         result: 'skillbox media, snob, gazeta.ru, rambler and more', link: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/' }

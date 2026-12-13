@@ -96,15 +96,15 @@ $$('[data-type]').forEach(h => {
   const final = h.textContent.trim(), first = h.dataset.first || '';
   h.innerHTML = `<span class="tw" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span>`;
   const tw = $('.tw', h);
-  const set = (t, sel) => { tw.innerHTML = sel ? `<span class="sel">${esc(t)}</span>` : esc(t); };
-  if (reduce || !first) { set(final); return; }
+  const set = (a, b) => { tw.innerHTML = esc(a) + (b === undefined ? '' : '<br>' + esc(b)); };
+  if (reduce || !first) { set(first, final); return; }
   set('');
   h.typeIt = () => {
     if (h.started) return; h.started = true;
     const steps = [];
     [...first].forEach((c, k) => steps.push([90, () => set(first.slice(0, k + 1))]));
-    steps.push([1500, () => set(first, true)], [650, () => set('')]);
-    [...final].forEach((c, k) => steps.push([k ? 75 : 260, () => set(final.slice(0, k + 1))]));
+    steps.push([900, () => set(first, '')]);
+    [...final].forEach((c, k) => steps.push([k ? 75 : 200, () => set(first, final.slice(0, k + 1))]));
     let t = 0; steps.forEach(([d, f]) => { t += d; setTimeout(f, t); });
   };
   new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { h.typeIt(); o.disconnect(); } }), { rootMargin: '0px 0px -45% 0px', threshold: 1 }).observe(h);
@@ -532,10 +532,10 @@ function shimmer(host, img, cell) {
   if (img.complete && img.naturalWidth) read(); else img.addEventListener('load', read);
   addEventListener('resize', size);
 }
-$$('img.band-edge').forEach(img => {
+$$('img.band-edge, img.px-corner').forEach(img => {
   const w = document.createElement('span'); w.className = img.className + ' shim'; w.setAttribute('aria-hidden', 'true');
   img.parentNode.insertBefore(w, img); w.appendChild(img); img.className = 'pixel';
-  shimmer(w, img, 48);
+  shimmer(w, img, img.classList.contains('px-corner') ? 64 : 48);
 });
 if (edge) { const wi = $('img', edge); const go = () => edgeDone ? shimmer(edge, wi, 48) : setTimeout(go, 300); go(); }
 
