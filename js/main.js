@@ -288,7 +288,7 @@ const CASES = [
     img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
     text: ['for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief and supervised the shoot.', 'after the launch i wrote the report.'],
     stats: ['300K+ players in the city quest'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
-  { f: 'rebrand', b: 't-bank', i: 'special projects for the moment tinkoff got its new name and became t-bank', r: 'june 2024',
+  { f: 'rebrand', b: 't-bank', i: 'special projects for the day tinkoff became t-bank', r: 'june 2024',
     img: 'img2/case_tbank.webp', title: 'tinkoff becomes t-bank',
     text: 'as a creative copywriter at t-bank i came up with ideas and wrote copy for the special projects around the rebrand, when tinkoff became t-bank.',
     stats: [], link: 'https://www.tbank.ru/finance/blog/goes-tbank/', linkText: 'read about the rebrand' },
@@ -418,16 +418,16 @@ hoverHand($('[data-deck]'), $('.cc-deck'), () => [$('.dcard.front .shot', deck)]
 
 /* ---------- press clippings: straight, dashed, forbes first ---------- */
 const CLIPS = [
-  { s: 'forbes young', img: 'pr_forbes', h: 'В проблемах с концентрацией зумеры винят соцсети, хроническую усталость и недосып', u: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp', big: true },
-  { s: 'sostav', img: 'pr_plane', h: 'Кейс Blink и «Авиасейлс»: как превратить рекламу на 3D-карте в вирусный тренд', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
-  { s: 'piter.tv', img: 'pr_brig', h: 'Бриг «Алые паруса» добавили на 3D-карту Петербурга', u: 'https://piter.tv/event/cifrovaya_versiya_briga_Alie_parusa_/' },
-  { s: 'snob', img: 'pr_rituals', h: 'Пятак под пяткой и поддержка от ИИ: названы самые популярные приметы перед экзаменами', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' }
+  { s: 'forbes young', img: 'pr_forbes', h: 'Gen Z blame social media, chronic fatigue and lack of sleep for their focus problems', u: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp', big: true },
+  { s: 'sostav', img: 'pr_plane', h: 'Blink × Aviasales: how an ad on a 3D map became a viral trend', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
+  { s: 'gazeta.ru', img: 'pr_gazeta', h: 'Survey: 59% of students in Russia turn to lucky rituals before exams', u: 'https://www.gazeta.press/social/news/2026/07/03/28820113.shtml' },
+  { s: 'snob', img: 'pr_rituals', h: 'A coin under the heel and a word from AI: the most popular exam superstitions', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' }
 ];
 $('#clips').innerHTML = CLIPS.map(c => `
   <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
     <img src="img2/${c.img}.webp" width="960" height="540" alt="" loading="lazy">
     <span class="clip-src">${esc(c.s)}</span>
-    <span class="clip-h" lang="ru">${esc(c.h)}</span>
+    <span class="clip-h">${esc(c.h)}</span>
   </a>`).join('');
 
 /* ---------- footer edge: the black appears one pixel at a time ---------- */
@@ -480,6 +480,60 @@ if (conf) {
   }
   conf.innerHTML = h;
 }
+/* ---------- pixel edges never stop moving ---------- */
+const ACC = ['#FF3EC8', '#00E5FF', '#2433FF', '#FFE81A', '#3BE33B'];
+function shimmer(host, img, cell) {
+  if (reduce) return;
+  const cv = document.createElement('canvas'); cv.className = 'shim-cv'; cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
+  let grid = null, cols = 0, rows = 0, edges = [], live = new Map(), on = false, last = 0;
+  const bg = getComputedStyle(document.body).backgroundColor || '#fff';
+  function read() {
+    const W = img.naturalWidth, H = img.naturalHeight; if (!W) return;
+    const o = document.createElement('canvas'); o.width = W; o.height = H;
+    const ox = o.getContext('2d'); ox.drawImage(img, 0, 0);
+    let d; try { d = ox.getImageData(0, 0, W, H).data; } catch (e) { return; }
+    cols = Math.round(W / cell); rows = Math.ceil(H / cell); grid = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = Math.min(W - 1, c * cell + (cell >> 1)), y = Math.min(H - 1, r * cell + (cell >> 1)), i = (y * W + x) * 4;
+      grid.push(d[i + 3] < 128 ? null : `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`);
+    }
+    edges = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const me = grid[r * cols + c], nb = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dc, dr]) => { const cc = c + dc, rr = r + dr; if (cc < 0 || rr < 0 || cc >= cols || rr >= rows) return; const v = grid[rr * cols + cc]; if (v !== me) nb.push(v); });
+      if (nb.length) edges.push([c, r, nb]);
+    }
+    size();
+  }
+  function size() {
+    const w = host.clientWidth, h = img.clientHeight || host.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); live.clear();
+  }
+  function tick(t) {
+    if (!on) return; requestAnimationFrame(tick);
+    if (!grid || t - last < 90) return; last = t;
+    const x = cv.getContext('2d'), cw = host.clientWidth / cols;
+    for (const [k, v] of live) if (t > v) { const c = k % cols, r = (k / cols) | 0; x.clearRect(c * cw - .5, r * cw - .5, cw + 1, cw + 1); live.delete(k); }
+    const n = Math.max(2, Math.round(edges.length * .035));
+    for (let i = 0; i < n; i++) {
+      const [c, r, nb] = edges[(Math.random() * edges.length) | 0], k = r * cols + c; if (live.has(k)) continue;
+      const col = Math.random() < .07 ? ACC[(Math.random() * ACC.length) | 0] : (nb[(Math.random() * nb.length) | 0] || bg);
+      x.clearRect(c * cw - .5, r * cw - .5, cw + 1, cw + 1); x.fillStyle = col; x.fillRect(Math.floor(c * cw), Math.floor(r * cw), Math.ceil(cw), Math.ceil(cw));
+      live.set(k, t + 250 + Math.random() * 900);
+    }
+  }
+  new IntersectionObserver(es => es.forEach(e => { const was = on; on = e.isIntersecting; if (on && !was) requestAnimationFrame(tick); }), { rootMargin: '100px' }).observe(host);
+  if (img.complete && img.naturalWidth) read(); else img.addEventListener('load', read);
+  addEventListener('resize', size);
+}
+$$('img.band-edge, img.px-corner').forEach(img => {
+  const w = document.createElement('span'); w.className = img.className + ' shim'; w.setAttribute('aria-hidden', 'true');
+  img.parentNode.insertBefore(w, img); w.appendChild(img); img.className = 'pixel';
+  shimmer(w, img, img.src.includes('px_corner') ? 64 : 24);
+});
+if (edge) { const wi = $('img', edge); const go = () => edgeDone ? shimmer(edge, wi, 24) : setTimeout(go, 300); go(); }
+
 /* ---------- typography: no hanging short words ---------- */
 nbspify(document.body);
 relayout();

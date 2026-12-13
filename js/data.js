@@ -94,7 +94,7 @@ window.SKILLS = {
         result: '3.26M potential audience', link: 'https://piter.tv/event/cifrovaya_versiya_briga_Alie_parusa_/' },
       { name: 'good-luck rituals before exams', org: 'blink × skillbox, 2026', role: 'research & pitch', img: 'img2/pr_rituals.webp',
         did: 'a survey of 1,000 students aged 17–24 about the rituals they use before exams. i found the headline and pitched it',
-        result: 'skillbox media, snob, rambler and more', link: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/' }
+        result: 'skillbox media, snob, gazeta.ru, rambler and more', link: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/' }
     ]
   }
 };
