@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>polina pudlo — skills</title>
+<meta name="description" content="what polina pudlo does as a creative producer, with projects.">
+<link rel="icon" href="img2/px_star.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.sk-top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding-top:var(--s5);padding-bottom:var(--s3)}
+.sk-head{padding-top:var(--s10);padding-bottom:var(--s8)}
+.sk-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:var(--s8)}
+.sk-tabs a[aria-current="page"]{background:var(--yolk);box-shadow:3px 3px 0 #000;transform:translate(-2px,-2px)}
+.sk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6) var(--s4);padding-bottom:var(--sec)}
+.sk-item .win-body{background:#fff;margin:2px;box-shadow:inset 1px 1px #808080;display:flex;flex-direction:column;gap:var(--s2);height:calc(100% - 32px)}
+.sk-item{animation:win-open .3s steps(4) both}
+.sk-item h3{margin:0;font-size:clamp(24px,2.2vw,30px);font-weight:400;line-height:1.15}
+.sk-item .label{align-self:flex-start;padding:2px 10px;border:1.5px solid #000;font-family:var(--hand);font-size:22px;transform:rotate(-2deg)}
+.sk-item p{margin:0;font-size:17px;line-height:1.45}
+.sk-item .role{font-size:13px;font-weight:700;color:var(--blue)}
+.sk-item .res{font-weight:700;margin-top:auto}
+.sk-item .win-actions{margin-top:0;justify-content:flex-start}
+@media (max-width:820px){.sk-list{grid-template-columns:1fr}.sk-top{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="sk-top wrap">
+  <a href="index.html#jack" class="logo-name">polina <span class="squiggle">pudlo</span></a>
+  <nav class="nav"><a class="box" href="index.html#jack">back to the main page</a><button class="box" type="button" data-open-cv>cv</button><a class="box box-black" href="mailto:polina.pudlo@gmail.com">write to me</a></nav>
+</header>
+<main class="wrap">
+  <section class="sk-head">
+    <h1 class="h2" id="sk-title">skill</h1>
+    <p class="lead" id="sk-lead"></p>
+    <nav class="sk-tabs" id="sk-tabs" aria-label="skills"></nav>
+  </section>
+  <section class="sk-list" id="sk-list"></section>
+</main>
+<dialog class="win dlg dlg-cv" id="cv-dlg" aria-labelledby="cv-title">
+  <div class="win-bar"><span id="cv-title">polina_pudlo_cv.pdf</span><button class="win-x" type="button" aria-label="close" data-close>×</button></div>
+  <div class="win-body cv-body">
+    <div class="cv-pages"><img src="img2/cv_1.webp" width="1400" height="1812" alt="cv, page 1" loading="lazy"><img src="img2/cv_2.webp" width="1400" height="1812" alt="cv, page 2" loading="lazy"></div>
+    <div class="win-actions"><a class="w-btn" href="files/polina-pudlo-cv.pdf" download>download pdf</a><button class="w-btn" type="button" data-close>close</button></div>
+  </div>
+</dialog>
+<div class="wave-tr leave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<script src="js/data.js"></script>
+<script>
+(() => {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const key = new URLSearchParams(location.search).get('s');
+  const k = SKILLS[key] ? key : 'development';
+  const s = SKILLS[k];
+  document.title = 'polina pudlo — ' + s.title;
+  document.getElementById('sk-title').textContent = s.title;
+  document.getElementById('sk-lead').textContent = s.lead;
+  document.getElementById('sk-tabs').innerHTML = Object.entries(SKILLS).map(([id, v]) =>
+    `<a class="box" href="skill.html?s=${id}"${id === k ? ' aria-current="page"' : ''}>${esc(v.title)}</a>`).join('');
+  document.getElementById('sk-list').innerHTML = s.projects.map((p, i) => `
+    <article class="win sk-item" style="animation-delay:${.25 + i * .08}s">
+      <div class="win-bar"><span>${esc(p.name.replace(/[«»]/g, '').replace(/ /g, '_'))}.exe</span><span aria-hidden="true">▢</span></div>
+      <div class="win-body">
+        <h3>${esc(p.name)}</h3>
+        <span class="label">${esc(p.org)}</span>
+        <p class="role">${esc(p.role)}</p>
+        <p>${esc(p.did)}</p>
+        <p class="res">${esc(p.result)}</p>
+        ${p.link ? `<div class="win-actions"><a class="w-btn" href="${p.link}" target="_blank" rel="noopener">open the project</a></div>` : ''}
+      </div>
+    </article>`).join('');
+  document.querySelectorAll('[data-open-cv]').forEach(b => b.addEventListener('click', () => document.getElementById('cv-dlg').showModal()));
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); }));
+})();
+</script>
+</body>
+</html>
