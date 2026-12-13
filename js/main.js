@@ -4,55 +4,80 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ---------- pixel art from rows ---------- */
-function pixelSVG(rows, pal) {
-  const h = rows.length, w = rows[0].length;
-  let r = '';
-  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; }));
-  return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" width="100%" height="100%" aria-hidden="true">${r}</svg>`;
-}
-const BOLT = [
-  '.....kkkkkk',
-  '....kyyyyyk',
-  '....kyyyyk.',
-  '...kyyyyk..',
-  '...kyyyk...',
-  '..kyyyyk...',
-  '..kyyyykkkk',
-  '.kyyyyyyyyk',
-  '.kkkkkyyyk.',
-  '.....kyyk..',
-  '....kyyk...',
-  '....kyk....',
-  '...kyk.....',
-  '...kk......'
-];
-$$('.bolt').forEach(b => { b.style.background = 'none'; b.innerHTML = pixelSVG(BOLT, { k: '#000', y: '#FFE81A' }); });
-
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   e.target.classList.add('in');
-  if (e.target.matches('[data-num]')) rollNumber(e.target);
+  if (e.target.matches('[data-num]')) countUp(e.target);
+  if (e.target.matches('[data-net], [data-board]')) drawLines(e.target);
   io.unobserve(e.target);
 }), { threshold: .35 });
-$$('.jack, .net, [data-num]').forEach(el => io.observe(el));
 
-/* rolling counter: every digit is a little wheel */
+/* numbers count up from zero */
+const fmt = (n, el) => Math.round(n).toLocaleString('en-US') + (el.dataset.suffix || '');
 $$('[data-num]').forEach(el => {
-  const txt = Number(el.dataset.num).toLocaleString('en-US') + (el.dataset.suffix || '');
-  el.setAttribute('aria-label', txt);
-  el.innerHTML = [...txt].map(ch => /\d/.test(ch)
-    ? `<span class="wheel" aria-hidden="true"><i data-d="${ch}">${'0123456789'.split('').map(d => `<b>${d}</b>`).join('')}</i></span>`
-    : `<span aria-hidden="true">${ch}</span>`).join('');
-  if (reduce) rollNumber(el);
+  el.setAttribute('aria-label', fmt(+el.dataset.num, el));
+  el.textContent = reduce ? fmt(+el.dataset.num, el) : fmt(0, el);
 });
-function rollNumber(el) {
-  $$('.wheel > i', el).forEach((w, k) => {
-    w.style.transitionDelay = (k * 90) + 'ms';
-    w.style.transform = `translateY(-${w.dataset.d}em)`;
+function countUp(el) {
+  const to = +el.dataset.num, t0 = performance.now(), dur = 1600;
+  if (reduce) { el.textContent = fmt(to, el); return; }
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(to * e, el);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* connector lines that stop short of the boxes, like bzik's graph */
+function rectIn(el, box) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, hw: r.width / 2, hh: r.height / 2 };
+}
+function seg(a, b, gap) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = (r) => Math.min((r.hw + gap) / Math.abs(dx || 1e-6), (r.hh + gap) / Math.abs(dy || 1e-6));
+  const ta = t(a), tb = t(b);
+  return [a.x + dx * ta, a.y + dy * ta, b.x - dx * tb, b.y - dy * tb];
+}
+function layoutLines(wrap) {
+  const svg = $('svg', wrap); if (!svg || getComputedStyle(svg).display === 'none') return;
+  const box = wrap.getBoundingClientRect();
+  const hub = $(wrap.matches('[data-net]') ? '.node-root' : '.clapper img', wrap);
+  const ends = $$(wrap.matches('[data-net]') ? '.node:not(.node-root)' : '.tag', wrap);
+  const A = rectIn(hub, box);
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = ends.map(el => {
+    const [x1, y1, x2, y2] = seg(A, rectIn(el, box), 14);
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+  }).join('');
+  $$('path', svg).forEach(p => {
+    const L = p.getTotalLength();
+    p.style.strokeDasharray = L;
+    p.style.strokeDashoffset = wrap.classList.contains('drawn') || reduce ? 0 : L;
   });
 }
+function drawLines(wrap) {
+  wrap.classList.add('drawn');
+  requestAnimationFrame(() => $$('svg path', wrap).forEach(p => { p.style.strokeDashoffset = 0; }));
+}
+const lineWraps = $$('[data-net], [data-board]');
+const relayout = () => lineWraps.forEach(layoutLines);
+addEventListener('load', relayout);
+addEventListener('resize', relayout);
+if (document.fonts) document.fonts.ready.then(relayout);
+relayout();
+$$('.jack, .net, [data-board], [data-num], [data-type]').forEach(el => io.observe(el));
+
+/* "ideas that sell" types itself */
+$$('[data-type]').forEach(h => {
+  const txt = h.textContent.trim();
+  const ch = (c, k) => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--k:${k}">${esc(c)}</span>`;
+  const cut = txt.lastIndexOf(' ') + 1;
+  h.innerHTML = [...txt.slice(0, cut)].map((c, k) => ch(c, k)).join('') +
+    `<span style="white-space:nowrap">${[...txt.slice(cut)].map((c, k) => ch(c, k + cut)).join('')}<span class="caret" aria-hidden="true"></span></span>`;
+});
 
 /* ---------- clapperboard snaps when it scrolls in, and on click ---------- */
 const clap = $('.clapper');
@@ -67,6 +92,7 @@ function closeSkill() {
   if (!openTag) return;
   openTag.setAttribute('aria-expanded', 'false');
   sw.hidden = true; openTag.focus({ preventScroll: true }); openTag = null;
+  if (cc) { cc.classList.add('on'); placeHand(ccTarget); }
 }
 $$('.tag').forEach(t => t.addEventListener('click', e => {
   e.stopPropagation();
@@ -76,6 +102,7 @@ $$('.tag').forEach(t => t.addEventListener('click', e => {
   $('#skill-win-title').textContent = s.title.replace(/ & /g, '_').replace(/ /g, '_') + '.exe';
   $('.skill-short', sw).textContent = s.short;
   $('.skill-where', sw).innerHTML = s.where.map(w => `<li>${esc(w)}</li>`).join('');
+  nbspify(sw);
   $('.skill-more', sw).href = 'skill.html?s=' + t.dataset.skill;
   const board = $('[data-board]');
   board.appendChild(sw);
@@ -92,6 +119,27 @@ $$('.tag').forEach(t => t.addEventListener('click', e => {
   $('.skill-more', sw).focus({ preventScroll: true });
 }));
 $$('[data-close-skill]').forEach(b => b.addEventListener('click', closeSkill));
+
+/* bzik-style click-click: the hand sits on a tag and presses it; it follows your hover */
+const cc = $('.cc'), board = $('[data-board]');
+let ccTarget = $('.tag[data-skill="casting"]');
+function placeHand(t) {
+  if (!cc || !t) return;
+  const b = board.getBoundingClientRect(), r = t.getBoundingClientRect();
+  cc.style.left = (r.right - b.left - 22) + 'px';
+  cc.style.top = (r.bottom - b.top - 14) + 'px';
+}
+if (cc) {
+  const idle = () => { $$('.tag').forEach(x => x.classList.remove('pulse')); if (!reduce && !openTag) ccTarget.classList.add('pulse'); placeHand(ccTarget); };
+  $$('.tag').forEach(t => {
+    t.addEventListener('mouseenter', () => { $$('.tag').forEach(x => x.classList.remove('pulse')); placeHand(t); });
+    t.addEventListener('click', () => { ccTarget = t; cc.classList.remove('on'); $$('.tag').forEach(x => x.classList.remove('pulse')); });
+  });
+  board.addEventListener('mouseleave', () => { if (!openTag) { cc.classList.add('on'); idle(); } });
+  addEventListener('resize', () => placeHand(ccTarget));
+  addEventListener('load', idle);
+  idle(); cc.classList.add('on');
+}
 document.addEventListener('click', e => { if (openTag && !sw.contains(e.target)) closeSkill(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSkill(); });
 
@@ -108,24 +156,29 @@ addEventListener('pageshow', () => wave.classList.remove('go'));
 
 /* ---------- youtube ---------- */
 const SHOWS = [
-  { id: 'IfekmgcSF0w', t: 'Liar’s Bar in Real Life', ch: 'Oleg Koffi', v: '970K', what: 'we turned a bluffing video game into a live show: players bluff their way through a card game.' },
-  { id: 'FMY9kaE3d9s', t: 'Guess the Couple', ch: 'dilblin', v: '1.5M', what: 'players try to work out which strangers are actually dating.' },
-  { id: '42JQUmfSBBw', t: 'Find the Father and His Son', ch: 'dilblin', v: '1.97M', what: 'a guessing game: who is the boy’s real dad?' },
-  { id: 'XRpfHQ6bwJw', t: 'I Locked 17 People in a Supermarket', ch: 'Andrey Kokoshka', v: '2.24M', what: '17 people locked inside a supermarket. episode one of a series.' },
-  { id: 'ddCRVk3Pg_s', t: 'I Don’t Believe It', ch: 'Lyosha Koresh', v: '2.8M', what: '' },
-  { id: 'Ts750c0EmDs', t: '100 Very Weird Products', ch: 'Oleg Koffi', v: '215K', what: 'a hundred of the strangest products, tested on camera.' }
+  { id: 'IfekmgcSF0w', t: 'Liar’s Bar in Real Life', ch: 'Oleg Koffi', v: '970K',
+    my: 'scouted the location, found every prop for the set and coordinated the shoot from start to wrap' },
+  { id: 'FMY9kaE3d9s', t: 'Guess the Couple', ch: 'dilblin', v: '1.5M',
+    my: 'wrote the character profiles, prepared the release forms for the participants and coordinated the set' },
+  { id: 'XRpfHQ6bwJw', t: 'I Locked 17 People in a Supermarket', ch: 'Andrey Kokoshka', v: '2.24M',
+    my: 'character profiles, release forms and the set, plus the brand part: the integration idea and the blogger' },
+  { id: '42JQUmfSBBw', t: 'Find the Father and His Son', ch: 'dilblin', v: '1.97M',
+    my: 'wrote the character profiles, prepared the release forms for the participants and coordinated the set' },
+  { id: 'ddCRVk3Pg_s', t: 'I Don’t Believe It', ch: 'Lyosha Koresh', v: '2.8M',
+    my: 'came up with the creative ideas for the episode and wrote several versions of every challenge' },
+  { id: 'Ts750c0EmDs', t: '100 Very Weird Products', ch: 'Oleg Koffi', v: '215K',
+    my: 'found the location and the products themselves, all the strange things we tested on camera' }
 ];
-const MY_PART = 'cast the people, ran the extras on set (up to 50 a day) and found the locations.';
 $('#yt-row').innerHTML = SHOWS.map(s => `
   <article class="card">
     <a class="thumb" href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener" aria-label="watch ${esc(s.t)} on youtube">
       <img src="img2/yt_${s.id}.webp" width="960" height="540" alt="" draggable="false">
       <img class="play pixel" src="img2/play.png" alt="" draggable="false">
-      <span class="role">${s.what ? `<b>the show</b>${esc(s.what)}<br><br>` : ''}<b>what i did</b>${MY_PART}</span>
+      <span class="role"><b>my part</b>${esc(s.my)}</span>
     </a>
     <h3>${esc(s.t)}</h3>
     <p>${esc(s.ch)} | ${s.v} views</p>
-    <p class="role-m">${MY_PART}</p>
+    <p class="role-m">${esc(s.my)}</p>
   </article>`).join('');
 
 function hSlider(scroller, slider) {
@@ -164,37 +217,62 @@ hSlider($('[data-yt]'), $('[data-slider-for="yt"]'));
 
 /* ---------- creative cases ---------- */
 const CASES = [
-  { f: 'special project', b: 'citydrive', i: '«horse-sharing»: a real troika wrapped like a carsharing car, free rides at a maslenitsa fair for anyone who showed the app', r: '2.7M reach',
-    img: 'img2/cd_photo.webp', title: 'citydrive: «horse-sharing»',
-    text: 'citydrive wanted to be part of maslenitsa. we put a brand zone into vorontsovsky park, where the fair already drew a crowd: a real troika in horse blankets designed like the stickers on citydrive cars, free rides for anyone who showed the app, and a samovar while people waited in line.',
-    stats: ['2.7M reach in media and social', '500+ guests in three hours', '170+ app downloads by qr', '27 publications, 21 of them free'], link: 'https://rassvet.digital/projects/citydrive', linkText: 'read the case' },
+  { f: 'special project', b: 'citydrive', i: 'kids’ carsharing: a special city activation where we gave kids rides in vorontsovsky park', r: 'vorontsovsky park',
+    img: 'img2/case_citydrive.png', px: true, title: 'citydrive: kids’ carsharing',
+    text: 'a special city activation for citydrive, made in the rassvet.digital creative department: a kids’ carsharing in vorontsovsky park, where we gave children rides.',
+    stats: [] },
   { f: 'quiz video', b: 't-bank', i: 'what kind of shopper are you? an interactive story where the viewer picks what the hero buys', r: '12.1M views',
-    title: 't-bank: what kind of shopper are you?',
+    img: 'img2/case_quiz.webp', title: 't-bank: what kind of shopper are you?',
     text: 'an interactive quiz story for t-bank. i came up with the idea, wrote the quiz script and the characters, the olv script and the production brief, then supervised the shoot and analysed the results.',
-    stats: ['12,159,418 views'], link: 'https://vk.com/video-20225241_456248506', linkText: 'watch the video' },
+    stats: ['12.1M views'], link: 'https://vk.com/video-20225241_456248506', linkText: 'watch the video' },
   { f: 'city quest', b: 't-bank', i: 'pushkin 225: merch, card designs and a quest through the city for the poet’s birthday', r: '300K+ players',
     img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
     text: 'for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief, supervised the shoot and wrote the report.',
     stats: ['300K+ players'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
-  { f: 'city activation', b: 'tochka bank', i: 'a branded water truck “took all the water out” of a conference, and a 3-metre wet-floor sign stood in gorky park', r: '1.2M+ offline reach',
-    title: 'tochka bank × tok conference',
-    text: 'a city activation by the rassvet.digital creative department: a branded water truck drove around moscow, and a 3-metre “caution: wet floor” sign stood in gorky park.',
-    stats: ['~800K offline reach for the truck', '410K for the signs', '450K+ reach in seeding'] },
-  { f: 'campaign concept', b: 'krosha kartoshka', i: 'an asmr series, a «kartofan» pomodoro timer and scratch-and-sniff cards that smell of baked potato', r: 'concept',
-    title: 'krosha kartoshka: concepts',
-    text: 'campaign ideas for a fast-food brand, each built as insight → idea → mechanic: an asmr short-form series, a «kartofan» pomodoro timer (25/5), scratch-and-sniff cards with the smell of baked potato, collectible keychains and hot-potato hand warmers. ai visuals for every idea.',
-    stats: ['5 ideas, from insight to mechanic'] },
-  { f: 'activation concept', b: 'alfa-bank × avito', i: 'a gamified brand activation for two brands at once', r: 'concept',
-    title: 'alfa-bank × avito', text: 'a concept for a gamified activation, made in the rassvet.digital creative department.', stats: ['pitch'] },
-  { f: 'brand activation', b: 'yandex 360', i: 'a brand activation for the spektrum conference', r: 'concept',
-    title: 'yandex 360 × spektrum', text: 'a concept for a brand activation at the spektrum conference, made in the rassvet.digital creative department.', stats: ['pitch'] },
-  { f: 'ai content', b: 'choux, sour patch', i: 'ai visuals for an instagram post and an ai video', r: 'content',
-    title: 'ai content', text: 'ai visuals for choux’s instagram and an ai video for sour patch with art&fact.', stats: ['ai visuals and video'] }
+  { f: 'award & festival', b: 'rassvet.award', i: 'a pr award where people win, not companies, plus spektrum, a one-day festival of talks', r: '500+ guests',
+    img: 'img2/case_award.webp', title: 'rassvet.award & spektrum',
+    text: 'rassvet.award is a pr award for the digital and it market that honours the people behind campaigns, not the companies. in 2026 it ran together with spektrum, a one-day festival in moscow: talks in the day, the ceremony in the evening. i helped organise it.',
+    stats: ['500+ guests', '13 projects awarded', 'a 300,000 rub grand prix'], link: 'https://award.rassvet.digital/', linkText: 'open the award' },
+  { f: 'city activation', b: 'tochka bank', i: 'a branded water truck “took all the water out” of a conference, and a 3-metre wet-floor sign stood in the city', r: '1.2M+ offline reach',
+    img: 'img2/case_tochka.webp', title: 'tochka bank × tok conference',
+    text: 'a city activation by the rassvet.digital creative department: a branded water truck drove around moscow, and 3-metre “caution: wet floor” signs stood in the city.',
+    stats: ['~800K offline reach for the truck', '410K for the signs', '450K+ reach in seeding'], link: 'https://rassvet.digital/projects/tochkabank', linkText: 'read the case' }
 ];
 $('#cases').innerHTML = CASES.map((c, k) => `
   <button class="case-row" type="button" data-case="${k}">
     <span class="c-f">${esc(c.f)}</span><span class="c-brand">${esc(c.b)}</span><span class="c-idea">${esc(c.i)}</span><span class="c-res">${esc(c.r)}</span>
   </button>`).join('');
+/* win98 scrollbar for the cases window */
+(function vbar() {
+  const sc = $('#cases'), bar = $('.vbar'); if (!bar) return;
+  const track = $('.vb-track', bar), thumb = $('.vb-thumb', bar);
+  const sync = () => {
+    const vis = sc.clientHeight / sc.scrollHeight;
+    bar.style.visibility = vis >= 1 ? 'hidden' : '';
+    const th = Math.max(32, track.clientHeight * vis);
+    thumb.style.height = th + 'px';
+    const f = sc.scrollTop / Math.max(1, sc.scrollHeight - sc.clientHeight);
+    thumb.style.transform = `translateY(${f * (track.clientHeight - th)}px)`;
+  };
+  sc.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); addEventListener('load', sync);
+  $('.vb-up', bar).addEventListener('click', () => sc.scrollBy({ top: -80, behavior: 'smooth' }));
+  $('.vb-down', bar).addEventListener('click', () => sc.scrollBy({ top: 80, behavior: 'smooth' }));
+  track.addEventListener('pointerdown', e => {
+    if (e.target === thumb) return;
+    const r = thumb.getBoundingClientRect();
+    sc.scrollBy({ top: (e.clientY < r.top ? -1 : 1) * sc.clientHeight * .8, behavior: 'smooth' });
+  });
+  let d = null;
+  thumb.addEventListener('pointerdown', e => { d = { y: e.clientY, s: sc.scrollTop }; thumb.setPointerCapture(e.pointerId); });
+  thumb.addEventListener('pointermove', e => {
+    if (!d) return;
+    const k = (sc.scrollHeight - sc.clientHeight) / Math.max(1, track.clientHeight - thumb.offsetHeight);
+    sc.scrollTop = d.s + (e.clientY - d.y) * k;
+  });
+  const up = () => { d = null; };
+  thumb.addEventListener('pointerup', up); thumb.addEventListener('pointercancel', up);
+  sync();
+})();
 const caseDlg = $('#case-dlg');
 $('#cases').addEventListener('click', e => {
   const row = e.target.closest('[data-case]'); if (!row) return;
@@ -202,9 +280,10 @@ $('#cases').addEventListener('click', e => {
   $('#case-title').textContent = c.title;
   const body = $('.case-body', caseDlg);
   body.classList.toggle('no-img', !c.img);
-  body.innerHTML = `${c.img ? `<img src="${c.img}" alt="">` : ''}
+  body.innerHTML = `${c.img ? `<img${c.px ? ' class="px"' : ''} src="${c.img}" alt="">` : ''}
     <div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.stats.map(s => `<p class="c-stat">${esc(s)}</p>`).join('')}</div>
     <div class="win-actions">${c.link ? `<a class="w-btn" href="${c.link}" target="_blank" rel="noopener">${c.linkText}</a>` : ''}<button class="w-btn" type="button" data-close>close</button></div>`;
+  nbspify(body);
   caseDlg.showModal();
 });
 
@@ -312,4 +391,7 @@ if (conf) {
   }
   conf.innerHTML = h;
 }
+/* ---------- typography: no hanging short words ---------- */
+nbspify(document.body);
+relayout();
 })();

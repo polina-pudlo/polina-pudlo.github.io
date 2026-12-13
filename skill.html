@@ -17,6 +17,12 @@
 .sk-tabs a[aria-current="page"]{background:var(--yolk);box-shadow:3px 3px 0 #000;transform:translate(-2px,-2px)}
 .sk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6) var(--s4);padding-bottom:var(--sec)}
 .sk-item .win-body{background:#fff;margin:2px;box-shadow:inset 1px 1px #808080;display:flex;flex-direction:column;gap:var(--s2);height:calc(100% - 32px)}
+.sk-pic{display:block;aspect-ratio:16/9;border:1.5px solid #000;overflow:hidden;background:#000;margin-bottom:var(--s1)}
+.sk-pic img{width:100%;height:100%;object-fit:cover;transition:transform .3s var(--ease)}
+a.sk-pic:hover img{transform:scale(1.04)}
+.sk-pic.px img{image-rendering:pixelated}
+.sk-pic.ic{display:grid;place-items:center;background:var(--tint)}
+.sk-pic.ic img{width:auto;height:44%;object-fit:contain;image-rendering:pixelated}
 .sk-item{animation:win-open .3s steps(4) both}
 .sk-item h3{margin:0;font-size:clamp(24px,2.2vw,30px);font-weight:400;line-height:1.15}
 .sk-item .label{align-self:flex-start;padding:2px 10px;border:1.5px solid #000;font-family:var(--hand);font-size:22px;transform:rotate(-2deg)}
@@ -43,8 +49,8 @@
 <dialog class="win dlg dlg-cv" id="cv-dlg" aria-labelledby="cv-title">
   <div class="win-bar"><span id="cv-title">polina_pudlo_cv.pdf</span><button class="win-x" type="button" aria-label="close" data-close>×</button></div>
   <div class="win-body cv-body">
-    <div class="cv-pages"><img src="img2/cv_1.webp" width="1400" height="1812" alt="cv, page 1" loading="lazy"><img src="img2/cv_2.webp" width="1400" height="1812" alt="cv, page 2" loading="lazy"></div>
-    <div class="win-actions"><a class="w-btn" href="files/polina-pudlo-cv.pdf" download>download pdf</a><button class="w-btn" type="button" data-close>close</button></div>
+    <div class="cv-pages"><img src="img2/cv_1.webp" width="1400" height="1812" alt="cv, page 1"><img src="img2/cv_2.webp" width="1400" height="1812" alt="cv, page 2"></div>
+    <div class="win-actions"><a class="w-btn" href="files/polina-pudlo-cv.pdf" download>download pdf</a><a class="w-btn" href="files/polina-pudlo-cv.pdf" target="_blank" rel="noopener">open in a new tab</a><button class="w-btn" type="button" data-close>close</button></div>
   </div>
 </dialog>
 <div class="wave-tr leave" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -55,6 +61,9 @@
   const key = new URLSearchParams(location.search).get('s');
   const k = SKILLS[key] ? key : 'development';
   const s = SKILLS[k];
+  const pic = p => p.img
+    ? `<${p.link ? `a href="${p.link}" target="_blank" rel="noopener"` : 'div'} class="sk-pic${/\.png$/.test(p.img) ? ' px' : ''}"><img src="${p.img}" alt=""></${p.link ? 'a' : 'div'}>`
+    : `<div class="sk-pic ic" style="--tint:${p.tint || 'var(--yolk)'}"><img src="${p.icon}" alt=""></div>`;
   document.title = 'polina pudlo — ' + s.title;
   document.getElementById('sk-title').textContent = s.title;
   document.getElementById('sk-lead').textContent = s.lead;
@@ -64,6 +73,7 @@
     <article class="win sk-item" style="animation-delay:${.25 + i * .08}s">
       <div class="win-bar"><span>${esc(p.name.replace(/[«»]/g, '').replace(/ /g, '_'))}.exe</span><span aria-hidden="true">▢</span></div>
       <div class="win-body">
+        ${pic(p)}
         <h3>${esc(p.name)}</h3>
         <span class="label">${esc(p.org)}</span>
         <p class="role">${esc(p.role)}</p>
@@ -72,6 +82,7 @@
         ${p.link ? `<div class="win-actions"><a class="w-btn" href="${p.link}" target="_blank" rel="noopener">open the project</a></div>` : ''}
       </div>
     </article>`).join('');
+  nbspify(document.body);
   document.querySelectorAll('[data-open-cv]').forEach(b => b.addEventListener('click', () => document.getElementById('cv-dlg').showModal()));
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); }));
 })();
