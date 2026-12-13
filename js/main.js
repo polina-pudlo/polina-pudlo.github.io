@@ -31,7 +31,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.matches('[data-num]')) countUp(e.target);
   if (e.target.matches('[data-net], [data-board]')) drawLines(e.target);
   if (e.target.typeIt) e.target.typeIt();
-  if (e.target.matches('[data-edge]')) $('.edge-wk').classList.add('in');
+  if (e.target.matches('[data-edge]')) edgeIn();
   io.unobserve(e.target);
 }), { threshold: .35 });
 
@@ -190,11 +190,11 @@ const SHOWS = [
   { id: 'IfekmgcSF0w', t: 'Liar’s Bar in Real Life', ch: 'Oleg Koffi', v: '970K',
     my: 'found the location and every prop for the set, then coordinated the shoot' },
   { id: 'FMY9kaE3d9s', t: 'Guess the Couple', ch: 'dilblin', v: '1.5M',
-    my: 'found the players, prepared the release forms and coordinated the set' },
+    my: 'found the players, prepared their release forms and coordinated the participants on set' },
   { id: 'XRpfHQ6bwJw', t: 'I Locked 17 People in a Supermarket', ch: 'Andrey Kokoshka', v: '2.24M',
     my: 'ran the set and the brand part: came up with the integration idea and found the blogger' },
   { id: '42JQUmfSBBw', t: 'Find the Father and His Son', ch: 'dilblin', v: '1.97M',
-    my: 'prepared the release forms for every player and coordinated the whole set from start to wrap' },
+    my: 'worked with the people: picked the players and the jokes, then looked after everyone on set' },
   { id: 'ddCRVk3Pg_s', t: 'I Don’t Believe It', ch: 'Lyosha Koresh', v: '2.8M',
     my: 'came up with the creative ideas and several versions of every challenge' },
   { id: 'Ts750c0EmDs', t: '100 Very Weird Products', ch: 'Oleg Koffi', v: '215K',
@@ -280,13 +280,13 @@ const CASES = [
     img: 'img2/case_minisharing.webp', title: 'citydrive: mini-carsharing',
     text: 'for children’s day citydrive opened a mini-carsharing in vorontsovsky park. on may 31 kids aged 1 to 6 rode toy electric cars for free: a parent only had to show their citydrive account to the promoter.',
     stats: ['39.6K views on citydrive’s telegram post'], link: 'https://t.me/citydriveru/1370', linkText: 'open the post' },
-  { f: 'quiz video', b: 't-bank', i: 'what kind of shopper are you? an interactive story where the viewer picks what the hero buys', r: '12.1M views',
+  { f: 'online video ad', b: 't-bank', i: 'what kind of shopper are you? an online video ad where the viewer picks what the hero buys', r: '12.1M views',
     img: 'img2/case_quiz.webp', title: 't-bank: what kind of shopper are you?',
-    text: 'an interactive quiz story for t-bank. i came up with the idea, wrote the quiz script and the characters, the olv script and the production brief, then supervised the shoot and analysed the results.',
+    text: 'an online video ad for t-bank where the viewer picks what the hero buys. i came up with the idea, wrote the script and the characters and the production brief, then supervised the shoot and analysed the results.',
     stats: ['12.1M views'], link: 'https://vk.com/video-20225241_456248506', linkText: 'watch the video' },
   { f: 'special project', b: 't-bank', i: 'pushkin 225: merch, card designs and a city quest for the poet’s birthday', r: '300K+ players',
     img: 'img2/yt_5cT6B9nGjTA.webp', title: 't-bank: pushkin 225',
-    text: 'for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief, supervised the shoot and wrote the report.',
+    text: ['for pushkin’s 225th birthday i pitched ideas for merch, mechanics and card designs, wrote the video script and the production brief and supervised the shoot.', 'after the launch i wrote the report.'],
     stats: ['300K+ players in the city quest'], link: 'https://pushkin.tbank.ru', linkText: 'open the project' },
   { f: 'rebrand', b: 't-bank', i: 'special projects for the moment tinkoff got its new name and became t-bank', r: 'june 2024',
     img: 'img2/case_tbank.webp', title: 'tinkoff becomes t-bank',
@@ -348,7 +348,7 @@ $('#cases').addEventListener('click', e => {
   const body = $('.case-body', caseDlg);
   body.classList.toggle('no-img', !c.img);
   body.innerHTML = `${c.img ? `<img src="${c.img}" alt="">` : ''}
-    <div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.stats.map(s => `<p class="c-stat">${esc(s)}</p>`).join('')}</div>
+    <div><h3>${esc(c.title)}</h3>${[].concat(c.text).map(t => `<p>${esc(t)}</p>`).join('')}${c.stats.map(s => `<p class="c-stat">${esc(s)}</p>`).join('')}</div>
     <div class="win-actions">${c.link ? `<a class="w-btn" href="${c.link}" target="_blank" rel="noopener">${c.linkText}</a>` : ''}<button class="w-btn" type="button" data-close>close</button></div>`;
   nbspify(body);
   caseDlg.showModal();
@@ -372,9 +372,13 @@ if (location.hash === '#cv') $('#cv-dlg').showModal();
 /* ---------- brand production deck ---------- */
 const DECK = [
   { file: 'freelance_start.exe', t: 'freelance start', meta: 'skillbox × avito services, 2025', img: 'img2/bp_skillbox.webp', res: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start',
-    part: 'proofread the scripts, looked after the shoot, then ran the edit and the release' },
-  { file: 'beauty_course.exe', t: 'a course for beauty pros', meta: 'avito services, 2025', img: 'img2/bp_avito.webp', res: '700+ applications, relaunched in 2026', link: 'https://www.avito.ru/services/beauty-help/',
-    part: 'built the concept, made the decks and guides, briefed the designers' }
+    part: 'proofread the scripts, looked after the shoot, then managed post-production and the release' },
+  { file: 'beauty_course.exe', t: 'a course for beauty pros', meta: 'avito beauty × authentica × dikidi, 2025', img: 'img2/bp_beauty.webp', res: '700+ applications, relaunched in 2026', link: 'https://t.me/avito_uslugi/1725',
+    part: 'built the concept, made the decks and guides, briefed the designers' },
+  { file: 'webinars.exe', t: 'webinars & streams', meta: 'avito services, 2025', img: 'img2/bp_webinars.webp', res: '30+ videos, streams and podcasts', link: 'https://t.me/avito_uslugi/1753',
+    part: 'edited the scripts, briefed the creative teams, ran the shoots and managed post-production' },
+  { file: 'new_formats.exe', t: 'new content formats', meta: 'avito services, 2025', img: 'img2/bp_formats.webp', res: '+30% engagement across 4 channels', link: 'https://t.me/avito_uslugi/1665',
+    part: 'tested 10+ new content formats for the social channels, built on audience data' }
 ];
 const deck = $('#deck');
 deck.innerHTML = DECK.map((d, k) => `
@@ -417,9 +421,7 @@ const CLIPS = [
   { s: 'forbes young', img: 'pr_forbes', h: 'В проблемах с концентрацией зумеры винят соцсети, хроническую усталость и недосып', u: 'https://www.forbes.ru/young/563945-v-problemah-s-koncentraciej-zumery-vinat-socseti-hroniceskuu-ustalost-i-nedosyp', big: true },
   { s: 'sostav', img: 'pr_plane', h: 'Кейс Blink и «Авиасейлс»: как превратить рекламу на 3D-карте в вирусный тренд', u: 'https://www.sostav.ru/publication/kejs-blink-i-aviasejls-kak-prevratit-reklamu-na-3d-karte-v-virusnyj-trend-86553.html' },
   { s: 'piter.tv', img: 'pr_brig', h: 'Бриг «Алые паруса» добавили на 3D-карту Петербурга', u: 'https://piter.tv/event/cifrovaya_versiya_briga_Alie_parusa_/' },
-  { s: 'skillbox media', img: 'pr_skillbox', h: 'Пятак под пяткой, мемы и ИИ: как зумеры настраиваются на удачу перед экзаменами', u: 'https://skillbox.ru/media/education/pyatak-pod-pyatkoy-memy-i-ii-kak-zumery-nastraivayutsya-na-udachu-pered-ekzamenami/' },
-  { s: 'snob', img: 'pr_rituals', h: 'Пятак под пяткой и поддержка от ИИ: названы самые популярные приметы перед экзаменами', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' },
-  { s: 'peterburg2', img: 'pr_p2', h: 'Монета под пяткой и ИИ-предсказания: почему молодёжь снова верит в приметы', u: 'https://peterburg2.ru/news/bolshinstvo-molodyh-rossiyan-polagayutsya-na-ritualy-pered-ekzamenami-243447.html' }
+  { s: 'snob', img: 'pr_rituals', h: 'Пятак под пяткой и поддержка от ИИ: названы самые популярные приметы перед экзаменами', u: 'https://snob.ru/news/issledovanie-59-zumerov-polzuiutsia-primetami-pered-ekzamenami/' }
 ];
 $('#clips').innerHTML = CLIPS.map(c => `
   <a class="clip${c.big ? ' clip-big' : ''}" href="${c.u}" target="_blank" rel="noopener">
@@ -427,6 +429,42 @@ $('#clips').innerHTML = CLIPS.map(c => `
     <span class="clip-src">${esc(c.s)}</span>
     <span class="clip-h" lang="ru">${esc(c.h)}</span>
   </a>`).join('');
+
+/* ---------- footer edge: the black appears one pixel at a time ---------- */
+const edge = $('.edge-wk'), ecv = $('.edge-cv'), esq = $('.edge-sq');
+let edgeDone = false, edgeRun = false, ecell = 24, ecols = 60, erows = 10;
+const SQ = [[4,-1,'#3BE33B'],[11,-2,'#FFE81A'],[17,-1,'#FF3EC8'],[23,-3,'#00E5FF'],[29,-1,'#2433FF'],[34,-2,'#FFE81A'],[41,-1,'#FF3EC8'],[47,-3,'#3BE33B'],[52,-2,'#00E5FF'],[57,-1,'#FFE81A']];
+esq.innerHTML = SQ.map(([c, r, col]) => `<i style="left:calc(${c} * var(--cell));top:calc(${r} * var(--cell));background:${col}"></i>`).join('');
+function edgeSetup() {
+  const w = edge.clientWidth, h = edge.clientHeight;
+  ecell = w / ecols; erows = Math.ceil(h / ecell);
+  edge.style.setProperty('--cell', ecell + 'px');
+  if (edgeDone || edgeRun) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  ecv.width = Math.round(w * dpr); ecv.height = Math.round(h * dpr);
+  const x = ecv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = getComputedStyle(document.body).backgroundColor || '#fff';
+  x.fillRect(0, 0, w, h);
+}
+function edgeIn() {
+  if (edgeDone || edgeRun) return;
+  const sq = $$('i', esq);
+  if (reduce) { ecv.style.display = 'none'; sq.forEach(i => i.classList.add('on')); edgeDone = true; return; }
+  edgeRun = true;
+  const x = ecv.getContext('2d'), cells = [];
+  for (let r = 0; r < erows; r++) for (let c = 0; c < ecols; c++) cells.push([c, r, Math.random() + (1 - r / erows) * .7]);
+  cells.sort((a, b) => a[2] - b[2]);
+  const per = Math.ceil(cells.length / 70); let k = 0, f = 0;
+  (function step() {
+    for (let n = 0; n < per && k < cells.length; n++, k++) {
+      const [c, r] = cells[k]; x.clearRect(c * ecell - .5, r * ecell - .5, ecell + 1, ecell + 1);
+    }
+    if (++f % 7 === 0) { const off = sq.filter(i => !i.classList.contains('on')); if (off.length) off[Math.floor(Math.random() * off.length)].classList.add('on'); }
+    if (k < cells.length) requestAnimationFrame(step);
+    else { ecv.style.display = 'none'; sq.forEach(i => i.classList.add('on')); edgeRun = false; edgeDone = true; }
+  })();
+}
+if (edge) { edgeSetup(); addEventListener('resize', edgeSetup); $('img', edge).addEventListener('load', edgeSetup); }
 
 /* ---------- footer confetti: every square on its own, never in pairs ---------- */
 const conf = $('.confetti');

@@ -8,7 +8,7 @@ window.SKILLS = {
     lead: 'an idea is only half the job. i write everything a team needs to shoot it: the mechanic, the script and the brief',
     projects: [
       { name: 'what kind of shopper are you?', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/case_quiz.webp',
-        did: 'came up with an interactive quiz story, wrote the script, the characters and the production brief, then supervised the shoot',
+        did: 'came up with an online video ad where viewers pick the hero’s buys, wrote the script and the brief, supervised the shoot',
         result: '12.1M views', link: 'https://vk.com/video-20225241_456248506' },
       { name: 'pushkin 225', org: 't-bank, 2024', role: 'creative copywriter', img: 'img2/yt_5cT6B9nGjTA.webp',
         did: 'pitched merch, mechanics and card designs for the poet’s birthday, wrote the video script and the brief, supervised the shoot',
@@ -51,14 +51,14 @@ window.SKILLS = {
   },
   production: {
     title: 'production',
-    short: 'i run brand content from the brief to the release: the shoot, the edit and everything around it',
+    short: 'i run brand content from the brief to the release: the shoot, post-production and everything around it',
     where: ['avito services', 'skillbox × avito services'],
-    lead: 'courses, webinars and videos for brands: i plan the content, run the shoot and see the edit through to the release',
+    lead: 'courses, webinars and videos for brands: i plan the content, run the shoot and manage post-production through to the release',
     projects: [
       { name: 'freelance start', org: 'skillbox × avito, 2025', role: 'content manager', img: 'img2/bp_skillbox.webp',
-        did: 'proofread the scripts, looked after the webinar shoots on set, then coordinated the edit and the release',
+        did: 'proofread the scripts, looked after the webinar shoots on set, then managed post-production and the release',
         result: '8 webinars, 3,000+ sign-ups', link: 'https://events.skillbox.ru/freelance_start' },
-      { name: 'a course for beauty pros', org: 'avito services, 2025', role: 'content manager', img: 'img2/bp_avito.webp',
+      { name: 'a course for beauty pros', org: 'avito services, 2025', role: 'content manager', img: 'img2/bp_beauty.webp',
         did: 'built the concept with the team, made the decks and guides, briefed the designers and filled the programme',
         result: '700+ applications, relaunched in 2026', link: 'https://www.avito.ru/services/beauty-help/' }
     ]
