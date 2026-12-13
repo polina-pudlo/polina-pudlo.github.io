@@ -590,3 +590,5 @@ a.clip:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--pink)}
 .foot .foot-btns{margin-bottom:var(--s5)}
 .confetti{height:72px}
 @media (min-width:821px){.yt-row{padding-top:calc(var(--s1) + 28px)}}
+.confetti{display:none}
+.foot .foot-btns{margin-bottom:var(--s6)}
